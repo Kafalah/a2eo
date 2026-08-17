@@ -1,0 +1,158 @@
+=== tests.test_demo (14) ===
+test_audit_chain_detects_tamper (tests.test_demo.DemoTests.test_audit_chain_detects_tamper) ... ok
+test_invalid_domain_schema_is_rejected (tests.test_demo.DemoTests.test_invalid_domain_schema_is_rejected) ... ok
+test_runtime_messages_validate_common_envelope (tests.test_demo.DemoTests.test_runtime_messages_validate_common_envelope) ... ok
+test_tc001_happy_path_selects_feasible_supplier (tests.test_demo.DemoTests.test_tc001_happy_path_selects_feasible_supplier) ... ok
+test_tc003_quote_expired_policy_denies (tests.test_demo.DemoTests.test_tc003_quote_expired_policy_denies) ... ok
+test_tc004_duplicate_po_is_idempotent (tests.test_demo.DemoTests.test_tc004_duplicate_po_is_idempotent) ... ok
+test_tc005_supplier_reject (tests.test_demo.DemoTests.test_tc005_supplier_reject) ... ok
+test_tc007_no_asn_can_still_close (tests.test_demo.DemoTests.test_tc007_no_asn_can_still_close) ... ok
+test_tc008_deadline_failure (tests.test_demo.DemoTests.test_tc008_deadline_failure) ... ok
+test_tc009_human_approval (tests.test_demo.DemoTests.test_tc009_human_approval) ... ok
+test_tc010_human_rejected (tests.test_demo.DemoTests.test_tc010_human_rejected) ... ok
+test_tc011_partial_delivery_stays_open (tests.test_demo.DemoTests.test_tc011_partial_delivery_stays_open) ... ok
+test_tc012_unauthorized_agent_quote_is_ignored (tests.test_demo.DemoTests.test_tc012_unauthorized_agent_quote_is_ignored) ... ok
+test_unapproved_supplier_is_denied (tests.test_demo.DemoTests.test_unapproved_supplier_is_denied) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.037s
+
+OK
+=== tests.test_security_hardening (6) ===
+test_cancel_submitted_wins_and_worker_cannot_claim_it (tests.test_security_hardening.SecurityHardeningTests.test_cancel_submitted_wins_and_worker_cannot_claim_it) ... ok
+test_hosted_audit_hash_chain_detects_db_tamper (tests.test_security_hardening.SecurityHardeningTests.test_hosted_audit_hash_chain_detects_db_tamper) ... ok
+test_idempotency_conflict_detected (tests.test_security_hardening.SecurityHardeningTests.test_idempotency_conflict_detected) ... ok
+test_remote_message_replay_detected (tests.test_security_hardening.SecurityHardeningTests.test_remote_message_replay_detected) ... ok
+test_response_envelope_rejects_trace_and_sender_mismatch (tests.test_security_hardening.SecurityHardeningTests.test_response_envelope_rejects_trace_and_sender_mismatch) ... ok
+test_terminal_state_cannot_be_overwritten (tests.test_security_hardening.SecurityHardeningTests.test_terminal_state_cannot_be_overwritten) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.118s
+
+OK
+=== tests.test_policy_hardening (7) ===
+test_absolute_deadline_does_not_reset (tests.test_policy_hardening.PolicyHardeningTests.test_absolute_deadline_does_not_reset) ... ok
+test_currency_mismatch_rejected (tests.test_policy_hardening.PolicyHardeningTests.test_currency_mismatch_rejected) ... ok
+test_goods_cost_is_recomputed_not_trusted (tests.test_policy_hardening.PolicyHardeningTests.test_goods_cost_is_recomputed_not_trusted) ... ok
+test_happy_semantic_plan (tests.test_policy_hardening.PolicyHardeningTests.test_happy_semantic_plan) ... ok
+test_negative_or_nonfinite_values_rejected (tests.test_policy_hardening.PolicyHardeningTests.test_negative_or_nonfinite_values_rejected) ... ok
+test_supplier_self_approval_does_not_override_trusted_registry (tests.test_policy_hardening.PolicyHardeningTests.test_supplier_self_approval_does_not_override_trusted_registry) ... ok
+test_wrong_part_and_destination_rejected (tests.test_policy_hardening.PolicyHardeningTests.test_wrong_part_and_destination_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+OK
+=== tests.test_reliability (9) ===
+test_completed_effect_is_stable_and_compensatable (tests.test_reliability.SideEffectLedgerTests.test_completed_effect_is_stable_and_compensatable) ... ok
+test_effect_events_are_in_audit_chain (tests.test_reliability.SideEffectLedgerTests.test_effect_events_are_in_audit_chain) ... ok
+test_effect_key_body_conflict_is_rejected (tests.test_reliability.SideEffectLedgerTests.test_effect_key_body_conflict_is_rejected) ... ok
+test_effect_reservation_is_idempotent (tests.test_reliability.SideEffectLedgerTests.test_effect_reservation_is_idempotent) ... ok
+test_only_completed_effect_can_be_compensated (tests.test_reliability.SideEffectLedgerTests.test_only_completed_effect_can_be_compensated) ... ok
+test_attempt_exhaustion_fails_closed (tests.test_reliability.WorkerLeaseReliabilityTests.test_attempt_exhaustion_fails_closed) ... ok
+test_claim_issues_lease_and_fencing_token (tests.test_reliability.WorkerLeaseReliabilityTests.test_claim_issues_lease_and_fencing_token) ... ok
+test_expired_lease_is_reclaimed_and_stale_worker_is_fenced (tests.test_reliability.WorkerLeaseReliabilityTests.test_expired_lease_is_reclaimed_and_stale_worker_is_fenced) ... ok
+test_heartbeat_extends_live_lease_but_not_expired_lease (tests.test_reliability.WorkerLeaseReliabilityTests.test_heartbeat_extends_live_lease_but_not_expired_lease) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.241s
+
+OK
+=== tests.test_effect_execution_safety (6) ===
+test_compensation_runs_reverse_order (tests.test_effect_execution_safety.EffectExecutionSafetyTests.test_compensation_runs_reverse_order) ... ok
+test_lost_lease_blocks_external_call (tests.test_effect_execution_safety.EffectExecutionSafetyTests.test_lost_lease_blocks_external_call) ... ok
+test_missing_compensation_handler_fails_closed (tests.test_effect_execution_safety.EffectExecutionSafetyTests.test_missing_compensation_handler_fails_closed) ... ok
+test_reserved_ambiguous_effect_fails_closed_without_downstream_dedupe (tests.test_effect_execution_safety.EffectExecutionSafetyTests.test_reserved_ambiguous_effect_fails_closed_without_downstream_dedupe) ... ok
+test_reserved_effect_can_retry_only_when_downstream_retry_safe (tests.test_effect_execution_safety.EffectExecutionSafetyTests.test_reserved_effect_can_retry_only_when_downstream_retry_safe) ... ok
+test_success_is_persisted_and_replay_does_not_call_remote (tests.test_effect_execution_safety.EffectExecutionSafetyTests.test_success_is_persisted_and_replay_does_not_call_remote) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.183s
+
+OK
+=== tests.test_a2a_binding (7) ===
+test_agent_card_declares_v1_http_json_skill_and_extension (tests.test_a2a_binding.A2ABindingTests.test_agent_card_declares_v1_http_json_skill_and_extension) ... ok
+test_cancel_submitted_task (tests.test_a2a_binding.A2ABindingTests.test_cancel_submitted_task) ... ok
+test_get_task_maps_result_to_artifact (tests.test_a2a_binding.A2ABindingTests.test_get_task_maps_result_to_artifact) ... ok
+test_message_id_is_default_idempotency_boundary (tests.test_a2a_binding.A2ABindingTests.test_message_id_is_default_idempotency_boundary) ... ok
+test_send_message_creates_core_task_and_maps_submitted_state (tests.test_a2a_binding.A2ABindingTests.test_send_message_creates_core_task_and_maps_submitted_state) ... ok
+test_structured_human_approval_continuation (tests.test_a2a_binding.A2ABindingTests.test_structured_human_approval_continuation) ... ok
+test_tenant_mismatch_is_rejected (tests.test_a2a_binding.A2ABindingTests.test_tenant_mismatch_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.236s
+
+OK
+=== tests.test_mcp_binding (10) ===
+test_cancel_submitted_task (tests.test_mcp_binding.MCPBindingTests.test_cancel_submitted_task) ... ok
+test_create_and_get_task (tests.test_mcp_binding.MCPBindingTests.test_create_and_get_task) ... ok
+test_header_method_mismatch_fails_with_32020 (tests.test_mcp_binding.MCPBindingTests.test_header_method_mismatch_fails_with_32020) ... ok
+test_idempotent_create_reuses_task (tests.test_mcp_binding.MCPBindingTests.test_idempotent_create_reuses_task) ... ok
+test_missing_client_capabilities_is_rejected (tests.test_mcp_binding.MCPBindingTests.test_missing_client_capabilities_is_rejected) ... ok
+test_other_tenant_cannot_read_handle (tests.test_mcp_binding.MCPBindingTests.test_other_tenant_cannot_read_handle) ... ok
+test_server_discover (tests.test_mcp_binding.MCPBindingTests.test_server_discover) ... ok
+test_tool_name_header_mismatch_fails_with_32020 (tests.test_mcp_binding.MCPBindingTests.test_tool_name_header_mismatch_fails_with_32020) ... ok
+test_tools_list_is_deterministic_and_has_schemas (tests.test_mcp_binding.MCPBindingTests.test_tools_list_is_deterministic_and_has_schemas) ... ok
+test_unsupported_protocol_version_is_explicit (tests.test_mcp_binding.MCPBindingTests.test_unsupported_protocol_version_is_explicit) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.267s
+
+OK
+=== tests.test_public_surface (3) ===
+test_a2a_task_hides_fencing_material (tests.test_public_surface.PublicSurfaceTests.test_a2a_task_hides_fencing_material) ... ok
+test_core_public_view_hides_execution_control_fields (tests.test_public_surface.PublicSurfaceTests.test_core_public_view_hides_execution_control_fields) ... ok
+test_public_view_does_not_mutate_internal_task (tests.test_public_surface.PublicSurfaceTests.test_public_view_does_not_mutate_internal_task) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+=== tests.test_delegation_governance (9) ===
+test_action_scope_enforced (tests.test_delegation_governance.DelegationGovernanceTests.test_action_scope_enforced) ... ok
+test_agent_subject_enforced (tests.test_delegation_governance.DelegationGovernanceTests.test_agent_subject_enforced) ... ok
+test_allowed_within_scope (tests.test_delegation_governance.DelegationGovernanceTests.test_allowed_within_scope) ... ok
+test_amount_limit_enforced (tests.test_delegation_governance.DelegationGovernanceTests.test_amount_limit_enforced) ... ok
+test_cross_tenant_reference_not_visible (tests.test_delegation_governance.DelegationGovernanceTests.test_cross_tenant_reference_not_visible) ... ok
+test_expiry_enforced (tests.test_delegation_governance.DelegationGovernanceTests.test_expiry_enforced) ... ok
+test_resource_scope_enforced (tests.test_delegation_governance.DelegationGovernanceTests.test_resource_scope_enforced) ... ok
+test_revocation_enforced (tests.test_delegation_governance.DelegationGovernanceTests.test_revocation_enforced) ... ok
+test_unknown_reference_fails_closed (tests.test_delegation_governance.DelegationGovernanceTests.test_unknown_reference_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.156s
+
+OK
+=== tests.test_connector_contracts (6) ===
+test_po_lookup_supports_reconciliation (tests.test_connector_contracts.ConnectorContractTests.test_po_lookup_supports_reconciliation) ... ok
+test_po_stable_key_deduplicates (tests.test_connector_contracts.ConnectorContractTests.test_po_stable_key_deduplicates) ... ok
+test_safety_mode_manual_when_unprovable (tests.test_connector_contracts.ConnectorContractTests.test_safety_mode_manual_when_unprovable) ... ok
+test_safety_mode_prefers_stable_idempotency (tests.test_connector_contracts.ConnectorContractTests.test_safety_mode_prefers_stable_idempotency) ... ok
+test_safety_mode_reconcile_before_retry (tests.test_connector_contracts.ConnectorContractTests.test_safety_mode_reconcile_before_retry) ... ok
+test_transport_cancel_compensation (tests.test_connector_contracts.ConnectorContractTests.test_transport_cancel_compensation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.005s
+
+OK
+=== tests.test_reconciliation (4) ===
+test_found_external_effect_completes_local_ledger (tests.test_reconciliation.ReconciliationTests.test_found_external_effect_completes_local_ledger) ... ok
+test_not_found_non_retry_safe_requires_manual (tests.test_reconciliation.ReconciliationTests.test_not_found_non_retry_safe_requires_manual) ... ok
+test_not_found_retry_safe_allows_same_key_retry (tests.test_reconciliation.ReconciliationTests.test_not_found_retry_safe_allows_same_key_retry) ... ok
+test_unknown_requires_manual (tests.test_reconciliation.ReconciliationTests.test_unknown_requires_manual) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.114s
+
+OK
+=== tests.test_delegated_execution (4) ===
+test_amount_over_delegation_never_calls_connector (tests.test_delegated_execution.DelegatedExecutionTests.test_amount_over_delegation_never_calls_connector) ... ok
+test_authorized_po_executes_once (tests.test_delegated_execution.DelegatedExecutionTests.test_authorized_po_executes_once) ... ok
+test_transport_booking_uses_same_delegation_model (tests.test_delegated_execution.DelegatedExecutionTests.test_transport_booking_uses_same_delegation_model) ... ok
+test_unknown_grant_never_calls_connector (tests.test_delegated_execution.DelegatedExecutionTests.test_unknown_grant_never_calls_connector) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.118s
+
+OK
+CORE GATE PASS: 85 tests

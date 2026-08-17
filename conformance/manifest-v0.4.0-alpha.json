@@ -1,0 +1,20 @@
+{
+  "profile_version": "0.4.0-alpha",
+  "status": "experimental-enterprise-interop",
+  "gates": {
+    "core": {"tests": 85, "command": "python scripts/run_core_gate.py"},
+    "enterprise_interop": {"tests": 27, "command": "python scripts/run_enterprise_interop_gate.py"},
+    "integration": {"tests": 24, "command": "bash scripts/run_integration_gate.sh"},
+    "total": 136
+  },
+  "invariants": [
+    {"family": "security", "spec": "conformance/security-invariants-v0.1.0-alpha.md"},
+    {"family": "reliability", "spec": "conformance/reliability-invariants-v0.2.0-alpha.md"},
+    {"family": "delegation", "spec": "conformance/delegation-invariants-v0.3.0-alpha.md"},
+    {"family": "connector_reconciliation", "spec": "conformance/connector-invariants-v0.3.0-alpha.md"},
+    {"family": "enterprise_connector", "spec": "conformance/enterprise-connector-invariants-v0.4.0-alpha.md", "tests": ["tests/test_connector_spi_v04.py", "tests/test_enterprise_runtime_v04.py", "tests/test_connector_replay_regression_v04.py"]},
+    {"family": "aip_enterprise_interop", "spec": "conformance/aip-enterprise-interop-invariants-v0.4.0-alpha.md", "tests": ["tests/test_aip_wire_v0201.py", "tests/test_aip_identity_mapping.py"]},
+    {"family": "bindings", "tests": ["tests/test_a2a_binding.py", "tests/test_mcp_binding.py"]},
+    {"family": "integration", "tests": ["tests/test_distributed_multiagent.py", "tests/test_hosted_preview.py"]}
+  ]
+}

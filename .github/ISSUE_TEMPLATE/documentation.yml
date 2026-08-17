@@ -1,0 +1,33 @@
+name: Documentation improvement / 文档改进
+description: Report unclear, missing, contradictory or hard-to-follow documentation.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page/path / 页面或路径
+    validations:
+      required: true
+  - type: textarea
+    id: confusion
+    attributes:
+      label: What was unclear? / 哪里难理解？
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested improvement / 建议
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Audience / 受众
+      options:
+        - First-time user
+        - Connector author
+        - Protocol reviewer
+        - Enterprise architect
+        - Security/reliability reviewer
+        - Contributor
+        - Other

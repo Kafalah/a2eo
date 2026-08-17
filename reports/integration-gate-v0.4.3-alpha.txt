@@ -1,0 +1,64 @@
+=== tests.test_distributed_multiagent (10) [parallel isolated suite] ===
+=== tests.test_hosted_preview (14) [parallel isolated suite] ===
+=== tests.test_external_http_connector_v041 (5) [parallel isolated suite] ===
+=== tests.test_external_compensation_v042 (5) [parallel isolated suite] ===
+test_http_stable_effect_key_deduplicates_across_process_boundary (tests.test_external_http_connector_v041.ExternalHTTPConnectorV041Tests.test_http_stable_effect_key_deduplicates_across_process_boundary) ... Executing <Task pending name='Task-2' coro=<ExternalHTTPConnectorV041Tests.test_http_stable_effect_key_deduplicates_across_process_boundary() running at <repo>/tests/test_external_http_connector_v041.py:103> cb=[_run_until_complete_cb() at /usr/lib/python3.13/asyncio/base_events.py:181] created at /usr/lib/python3.13/asyncio/runners.py:100> took 0.126 seconds
+ok
+test_no_lookup_contract_routes_to_manual_intervention (tests.test_external_http_connector_v041.ExternalHTTPConnectorV041Tests.test_no_lookup_contract_routes_to_manual_intervention) ... Executing <Task finished name='Task-7' coro=<ExternalHTTPConnectorV041Tests.test_no_lookup_contract_routes_to_manual_intervention() done, defined at <repo>/tests/test_external_http_connector_v041.py:176> result=None created at /usr/lib/python3.13/asyncio/runners.py:100> took 0.115 seconds
+ok
+test_post_commit_response_loss_reconciles_found (tests.test_external_http_connector_v041.ExternalHTTPConnectorV041Tests.test_post_commit_response_loss_reconciles_found) ... ok
+test_structured_rejection_is_known_no_effect (tests.test_external_http_connector_v041.ExternalHTTPConnectorV041Tests.test_structured_rejection_is_known_no_effect) ... ok
+test_timeout_after_commit_reconciles_instead_of_blind_retry (tests.test_external_http_connector_v041.ExternalHTTPConnectorV041Tests.test_timeout_after_commit_reconciles_instead_of_blind_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.843s
+
+OK
+test_compensation_commit_with_no_lookup_routes_to_durable_manual (tests.test_external_compensation_v042.ExternalCompensationV042Tests.test_compensation_commit_with_no_lookup_routes_to_durable_manual) ... Executing <Task pending name='Task-2' coro=<ExternalCompensationV042Tests.test_compensation_commit_with_no_lookup_routes_to_durable_manual() running at <repo>/tests/test_external_compensation_v042.py:279> cb=[_run_until_complete_cb() at /usr/lib/python3.13/asyncio/base_events.py:181] created at /usr/lib/python3.13/asyncio/runners.py:100> took 0.150 seconds
+ok
+test_compensation_response_loss_after_commit_reconciles_found (tests.test_external_compensation_v042.ExternalCompensationV042Tests.test_compensation_response_loss_after_commit_reconciles_found) ... Executing <Task pending name='Task-7' coro=<ExternalCompensationV042Tests.test_compensation_response_loss_after_commit_reconciles_found() running at <repo>/tests/test_external_compensation_v042.py:205> cb=[_run_until_complete_cb() at /usr/lib/python3.13/asyncio/base_events.py:181] created at /usr/lib/python3.13/asyncio/runners.py:100> took 0.109 seconds
+ok
+test_compensation_stable_key_deduplicates_across_process_boundary (tests.test_external_compensation_v042.ExternalCompensationV042Tests.test_compensation_stable_key_deduplicates_across_process_boundary) ... Executing <Task pending name='Task-12' coro=<ExternalCompensationV042Tests.test_compensation_stable_key_deduplicates_across_process_boundary() running at <repo>/tests/test_external_compensation_v042.py:166> cb=[_run_until_complete_cb() at /usr/lib/python3.13/asyncio/base_events.py:181] created at /usr/lib/python3.13/asyncio/runners.py:100> took 0.156 seconds
+ok
+test_compensation_timeout_after_commit_reconciles_without_blind_retry (tests.test_external_compensation_v042.ExternalCompensationV042Tests.test_compensation_timeout_after_commit_reconciles_without_blind_retry) ... ok
+test_weak_compensation_not_found_does_not_prove_no_effect (tests.test_external_compensation_v042.ExternalCompensationV042Tests.test_weak_compensation_not_found_does_not_prove_no_effect) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.093s
+
+OK
+test_01_unauthorized (tests.test_hosted_preview.HostedPreviewTests.test_01_unauthorized) ... ok
+test_02_happy_async_task_and_events (tests.test_hosted_preview.HostedPreviewTests.test_02_happy_async_task_and_events) ... ok
+test_03_idempotency_reuses_task (tests.test_hosted_preview.HostedPreviewTests.test_03_idempotency_reuses_task) ... ok
+test_04_human_approval (tests.test_hosted_preview.HostedPreviewTests.test_04_human_approval) ... ok
+test_05_human_rejection (tests.test_hosted_preview.HostedPreviewTests.test_05_human_rejection) ... ok
+test_06_no_feasible_plan_is_business_completion (tests.test_hosted_preview.HostedPreviewTests.test_06_no_feasible_plan_is_business_completion) ... ok
+test_07_tenant_isolation (tests.test_hosted_preview.HostedPreviewTests.test_07_tenant_isolation) ... ok
+test_08_agent_registry (tests.test_hosted_preview.HostedPreviewTests.test_08_agent_registry) ... ok
+test_09_validation (tests.test_hosted_preview.HostedPreviewTests.test_09_validation) ... ok
+test_10_list_tasks (tests.test_hosted_preview.HostedPreviewTests.test_10_list_tasks) ... ok
+test_11_cancel_input_required (tests.test_hosted_preview.HostedPreviewTests.test_11_cancel_input_required) ... ok
+test_12_idempotency_key_body_conflict (tests.test_hosted_preview.HostedPreviewTests.test_12_idempotency_key_body_conflict) ... ok
+test_13_hosted_event_hash_chain (tests.test_hosted_preview.HostedPreviewTests.test_13_hosted_event_hash_chain) ... ok
+test_14_supplier_cannot_self_assert_approval (tests.test_hosted_preview.HostedPreviewTests.test_14_supplier_cannot_self_assert_approval) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 5.577s
+
+OK
+test_budget_rejects_all (tests.test_distributed_multiagent.MultiAgentTests.test_budget_rejects_all) ... ok
+test_cheapest_feasible_supplier_b_selected (tests.test_distributed_multiagent.MultiAgentTests.test_cheapest_feasible_supplier_b_selected) ... ok
+test_default_selects_supplier_a_due_deadline (tests.test_distributed_multiagent.MultiAgentTests.test_default_selects_supplier_a_due_deadline) ... ok
+test_human_approval_path (tests.test_distributed_multiagent.MultiAgentTests.test_human_approval_path) ... ok
+test_logistics_down_fails_closed (tests.test_distributed_multiagent.MultiAgentTests.test_logistics_down_fails_closed) ... ok
+test_one_supplier_down_degrades_gracefully (tests.test_distributed_multiagent.MultiAgentTests.test_one_supplier_down_degrades_gracefully) ... ok
+test_policy_down_fails_closed (tests.test_distributed_multiagent.MultiAgentTests.test_policy_down_fails_closed) ... ok
+test_supplier_timeout_falls_back_to_other_supplier (tests.test_distributed_multiagent.MultiAgentTests.test_supplier_timeout_falls_back_to_other_supplier) ... ok
+test_trace_id_is_shared_across_candidates (tests.test_distributed_multiagent.MultiAgentTests.test_trace_id_is_shared_across_candidates) ... ok
+test_unapproved_supplier_excluded (tests.test_distributed_multiagent.MultiAgentTests.test_unapproved_supplier_excluded) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 25.671s
+
+OK
+INTEGRATION GATE PASS: 34 tests

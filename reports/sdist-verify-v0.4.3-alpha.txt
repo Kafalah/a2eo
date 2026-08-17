@@ -1,0 +1,1 @@
+SDIST VERIFY PASS: a2eo-0.4.3a0.tar.gz; onboarding + normative + release files present

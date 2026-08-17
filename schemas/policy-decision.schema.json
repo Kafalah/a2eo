@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:a2eo:schema:v0.0.3:policy-decision",
+  "title": "Policy Decision / 策略决策",
+  "type": "object",
+  "required": [
+    "decision",
+    "reason_codes",
+    "calculated"
+  ],
+  "properties": {
+    "decision": {
+      "enum": [
+        "ACCEPT",
+        "HUMAN_APPROVAL",
+        "REJECT"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "calculated": {
+      "type": "object",
+      "required": [
+        "eta_hours",
+        "total_cost",
+        "currency"
+      ],
+      "properties": {
+        "eta_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RFQ Request Payload",
+  "type": "object",
+  "required": ["rfq_id", "part_number", "quantity", "ship_to", "required_delivery_at"],
+  "properties": {
+    "rfq_id": {"type": "string"},
+    "part_number": {"type": "string"},
+    "quantity": {"type": "number", "exclusiveMinimum": 0},
+    "unit": {"type": "string"},
+    "ship_to": {"type": "string"},
+    "required_delivery_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}

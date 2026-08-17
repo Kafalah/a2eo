@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Material Requirement",
+  "type": "object",
+  "required": ["requirement_id", "plant_id", "equipment_id", "part_number", "quantity", "unit", "created_at", "required_delivery_at"],
+  "properties": {
+    "requirement_id": {"type": "string"},
+    "plant_id": {"type": "string"},
+    "equipment_id": {"type": "string"},
+    "part_number": {"type": "string"},
+    "quantity": {"type": "number", "exclusiveMinimum": 0},
+    "unit": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "required_delivery_at": {"type": "string", "format": "date-time"},
+    "reason": {"type": "string"}
+  },
+  "additionalProperties": false
+}

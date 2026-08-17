@@ -1,0 +1,29 @@
+{
+  "version": "0.3.0-alpha",
+  "status": "official-architecture-mapping-not-wire-conformance",
+  "verified_on": "2026-08-15",
+  "official_basis": {
+    "gbz185_parts": [
+      "Part 1 overall architecture",
+      "Part 2 identity code",
+      "Part 3 identity management",
+      "Part 4 agent description",
+      "Part 5 agent discovery",
+      "Part 6 agent interaction",
+      "Part 7 agent tool invocation"
+    ],
+    "aip_reference_version": "v2.1.0",
+    "interaction_elements": ["data", "message", "task", "session"],
+    "interaction_modes": ["point-to-point", "group", "hybrid"],
+    "acps_modules_observed_in_official_repository": ["AIC", "ACS", "ATR", "AIP", "ADP"]
+  },
+  "a2eo_mapping": {
+    "organization_principal_delegation": ["identity code", "identity management"],
+    "agent_capability_profile": ["agent description", "agent discovery"],
+    "procurement_logistics_coordination": ["agent interaction"],
+    "erp_wms_tms_connector_contract": ["agent tool invocation"],
+    "vertical_policy_approval_idempotency_reconciliation_compensation_evidence": ["A2EO vertical extension above generic interconnection"]
+  },
+  "wire_conformance": false,
+  "note": "Do not advertise AIP wire-level conformance until exact official source objects/messages are imported or independently reproduced and covered by wire conformance tests."
+}

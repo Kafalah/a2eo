@@ -1,0 +1,8 @@
+{
+  "agents": [
+    {"agent_id": "supplier-a", "role": "supplier", "endpoint": "http://supplier-a:8102/messages", "enabled": true},
+    {"agent_id": "supplier-b", "role": "supplier", "endpoint": "http://supplier-b:8103/messages", "enabled": true},
+    {"agent_id": "logistics-agent", "role": "logistics", "endpoint": "http://logistics:8104/messages", "enabled": true},
+    {"agent_id": "policy-service", "role": "policy", "endpoint": "http://policy:8105/messages", "enabled": true}
+  ]
+}

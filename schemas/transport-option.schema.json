@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Transport Option",
+  "type": "object",
+  "required": ["option_id", "supplier_id", "destination_id", "transit_hours", "cost", "currency"],
+  "properties": {
+    "option_id": {"type": "string"},
+    "supplier_id": {"type": "string"},
+    "destination_id": {"type": "string"},
+    "transit_hours": {"type": "number", "minimum": 0},
+    "cost": {"type": "number", "minimum": 0},
+    "currency": {"type": "string"}
+  },
+  "additionalProperties": false
+}

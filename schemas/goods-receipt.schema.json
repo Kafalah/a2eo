@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Goods Receipt",
+  "type": "object",
+  "required": ["receipt_id", "po_id", "received_quantity", "unit", "received_at"],
+  "properties": {
+    "receipt_id": {"type": "string"},
+    "po_id": {"type": "string"},
+    "received_quantity": {"type": "number", "minimum": 0},
+    "unit": {"type": "string"},
+    "received_at": {"type": "string", "format": "date-time"},
+    "condition": {"enum": ["ACCEPTED", "DAMAGED", "REJECTED"]}
+  },
+  "additionalProperties": false
+}

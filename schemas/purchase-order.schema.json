@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Purchase Order",
+  "type": "object",
+  "required": ["po_id", "supplier_id", "part_number", "quantity", "unit_price", "currency", "idempotency_key"],
+  "properties": {
+    "po_id": {"type": "string"},
+    "supplier_id": {"type": "string"},
+    "part_number": {"type": "string"},
+    "quantity": {"type": "number", "exclusiveMinimum": 0},
+    "unit_price": {"type": "number", "minimum": 0},
+    "currency": {"type": "string"},
+    "idempotency_key": {"type": "string"}
+  },
+  "additionalProperties": false
+}

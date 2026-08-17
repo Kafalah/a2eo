@@ -1,0 +1,10 @@
+Processing <external-sdist-copy>/a2eo-0.4.3a0
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: a2eo
+  Building wheel for a2eo (pyproject.toml): started
+  Building wheel for a2eo (pyproject.toml): finished with status 'done'
+  Created wheel for a2eo: filename=a2eo-0.4.3a0-py3-none-any.whl size=96521 sha256=5884acae334fa749ba851df34c046f92976882168336123610393f77e35c2bad
+  Stored in directory: /tmp/a2eo-pip-cache/wheels/7d/e5/9e/7c871da49606ce0050e6c124f1087e881d2237f180482c2f97
+Successfully built a2eo
+a2eo-0.4.3a0-py3-none-any.whl

@@ -1,0 +1,60 @@
+# Copyright 2026 Kafalah
+# SPDX-License-Identifier: Apache-2.0
+name: publish-pypi
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install verification dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Core gate
+        run: python scripts/run_core_gate.py
+      - name: Enterprise Interop gate
+        run: python scripts/run_enterprise_interop_gate.py
+      - name: Integration gate
+        run: bash scripts/run_integration_gate.sh
+      - name: Release consistency
+        run: python scripts/check_release_consistency.py
+      - name: Publication tree audit
+        run: python scripts/audit_publication_tree.py
+      - name: Build distributions
+        run: |
+          rm -rf dist build *.egg-info
+          python -m build --no-isolation
+      - name: Verify wheel
+        run: python scripts/verify_wheel.py
+      - name: Verify sdist publication payload
+        run: python scripts/verify_sdist.py
+      - name: Upload distributions for isolated publish job
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-package-distributions
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Download verified distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: python-package-distributions
+          path: dist/
+      - name: Publish to PyPI using Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1

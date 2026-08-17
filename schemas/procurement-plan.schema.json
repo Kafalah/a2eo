@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:a2eo:schema:v0.0.3:procurement-plan",
+  "title": "Procurement Plan / 采购候选方案",
+  "type": "object",
+  "required": [
+    "supplier_id",
+    "quote",
+    "transport",
+    "constraints"
+  ],
+  "properties": {
+    "supplier_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quote": {
+      "type": "object"
+    },
+    "transport": {
+      "type": "object"
+    },
+    "constraints": {
+      "type": "object",
+      "required": [
+        "quantity",
+        "deadline_hours",
+        "max_total_cost",
+        "auto_approval_limit"
+      ],
+      "properties": {
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deadline_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_total_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "auto_approval_limit": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

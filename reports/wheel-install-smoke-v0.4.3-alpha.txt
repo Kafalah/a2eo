@@ -1,0 +1,9 @@
+Processing ./dist/a2eo-0.4.3a0-py3-none-any.whl
+Installing collected packages: a2eo
+Successfully installed a2eo-0.4.3a0
+$ a2eo --version
+a2eo 0.4.3a0
+$ a2eo happy
+happy JSON parsed: ['audit', 'result']
+result keys: ['audit_valid', 'details', 'po_id', 'reason', 'receipt_id', 'selected_supplier', 'status']
+audit present: True

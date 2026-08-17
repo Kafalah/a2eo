@@ -1,0 +1,17 @@
+{
+  "profileVersion": "0.2.0-alpha",
+  "status": "semantic-mapping-only",
+  "wireConformanceClaimed": false,
+  "mappings": [
+    {"a2eo": "principal.organization.delegation", "aipArea": ["identity-code", "identity-management"]},
+    {"a2eo": "agent-capability-registry", "aipArea": ["agent-discovery"]},
+    {"a2eo": "procurement-logistics-task-interaction", "aipArea": ["agent-interaction"]},
+    {"a2eo": "erp-wms-tms-capability-adapter", "aipArea": ["agent-tool-calling"]},
+    {"a2eo": "approval-idempotency-expiry-compensation-evidence", "aipArea": ["vertical-profile-semantics"]}
+  ],
+  "claimGate": [
+    "validate exact official AIP v2.1.0 wire structures",
+    "implement binding against official reference source",
+    "add positive and negative wire-level conformance tests"
+  ]
+}

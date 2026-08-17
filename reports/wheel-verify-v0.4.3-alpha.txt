@@ -1,0 +1,1 @@
+WHEEL VERIFY PASS: a2eo-0.4.3a0-py3-none-any.whl; Apache-2.0; Copyright 2026 Kafalah

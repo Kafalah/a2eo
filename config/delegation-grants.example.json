@@ -1,0 +1,15 @@
+[
+  {
+    "grant_id": "grant-demo-001",
+    "tenant_id": "tenant-a",
+    "issuer_principal": "procurement-manager-001",
+    "delegate_agent_id": "factory-agent",
+    "status": "ACTIVE",
+    "allowed_actions": ["purchase_order.create", "transport.book"],
+    "resource_prefixes": ["plant-a/"],
+    "max_amount": 5000,
+    "currency": "CNY",
+    "expires_at": "2026-12-31T23:59:59Z",
+    "metadata": {"purpose": "demo only / 仅演示"}
+  }
+]

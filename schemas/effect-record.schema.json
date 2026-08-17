@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:a2eo:schema:v0.4.2:effect-record",
+  "title": "A2EO Side Effect Record / 外部副作用记录",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "effect_id",
+    "task_id",
+    "effect_key",
+    "effect_type",
+    "status",
+    "request",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "effect_id": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "effect_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "effect_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "RESERVED",
+        "COMPLETED",
+        "FAILED",
+        "UNRESOLVED",
+        "COMPENSATED"
+      ]
+    },
+    "request": {
+      "type": "object"
+    },
+    "external_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "result": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "compensation": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

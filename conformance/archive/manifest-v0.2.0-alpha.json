@@ -1,0 +1,73 @@
+{
+  "version": "0.2.0-alpha",
+  "suites": [
+    {
+      "id": "DOMAIN",
+      "tests": 14,
+      "module": "tests.test_demo",
+      "purpose": "core domain/offline workflow"
+    },
+    {
+      "id": "DISTRIBUTED",
+      "tests": 10,
+      "module": "tests.test_distributed_multiagent",
+      "purpose": "multi-agent failure/degradation"
+    },
+    {
+      "id": "HOSTED",
+      "tests": 14,
+      "module": "tests.test_hosted_preview",
+      "purpose": "hosted task/auth/API behavior"
+    },
+    {
+      "id": "SECURITY",
+      "tests": 6,
+      "module": "tests.test_security_hardening",
+      "purpose": "tenant/idempotency/state/remote trust boundaries"
+    },
+    {
+      "id": "POLICY",
+      "tests": 7,
+      "module": "tests.test_policy_hardening",
+      "purpose": "semantic policy validation"
+    },
+    {
+      "id": "RELIABILITY",
+      "tests": 9,
+      "module": "tests.test_reliability",
+      "purpose": "lease/heartbeat/fencing/effect ledger substrate"
+    },
+    {
+      "id": "EFFECT_SAFETY",
+      "tests": 6,
+      "module": "tests.test_effect_execution_safety",
+      "purpose": "ambiguous effects/replay/compensation"
+    },
+    {
+      "id": "A2A_BINDING",
+      "tests": 7,
+      "module": "tests.test_a2a_binding",
+      "purpose": "A2A alpha mapping"
+    },
+    {
+      "id": "MCP_BINDING",
+      "tests": 10,
+      "module": "tests.test_mcp_binding",
+      "purpose": "MCP 2026-07-28 tool binding subset"
+    },
+    {
+      "id": "PUBLIC_SURFACE",
+      "tests": 3,
+      "module": "tests.test_public_surface",
+      "purpose": "prevent worker/fencing metadata leakage"
+    }
+  ],
+  "normativeMappings": {
+    "security": "conformance/security-invariants-v0.1.0-alpha.md",
+    "reliability": "conformance/reliability-invariants-v0.2.0-alpha.md"
+  },
+  "legacyNonGating": {
+    "module": "tests.test_two_agent_http",
+    "tests": 4
+  }
+}

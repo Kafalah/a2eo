@@ -1,0 +1,59 @@
+{
+  "profile_version": "0.4.0-alpha",
+  "status": "exact-official-aip-v02.01-subset-implemented-not-full-conformance",
+  "verified_on": "2026-08-15",
+  "official_reference": {
+    "repository": "AIP-PUB/ACPs-community",
+    "spec_path": "acps-specs/07-ACPs-spec-AIP/ACPs-spec-AIP.md",
+    "document_version": "ACPs-spec-AIP-v02.01",
+    "release_basis": "AIP/ACPs v2.1.0"
+  },
+  "implemented_exact_subset": {
+    "transport": {
+      "direct_rpc_url": "rpc",
+      "http_method": "POST",
+      "jsonrpc": "2.0",
+      "rpc_method": "rpc"
+    },
+    "objects": [
+      "Message",
+      "TaskCommand",
+      "TaskResult",
+      "TaskStatus",
+      "Product",
+      "DataItem",
+      "JSONRPCRequest",
+      "JSONRPCResponse",
+      "RpcRequest",
+      "RpcResponse"
+    ],
+    "task_command_values": ["get", "start", "continue", "cancel", "complete", "re-stream"],
+    "task_state_values": [
+      "accepted",
+      "working",
+      "awaiting-input",
+      "awaiting-completion",
+      "completed",
+      "canceled",
+      "failed",
+      "rejected"
+    ],
+    "message_fields": ["type", "id", "sentAt", "senderRole", "senderId", "mentions", "dataItems", "groupId", "sessionId"],
+    "task_command_fields": ["type", "id", "sentAt", "senderRole", "senderId", "mentions", "dataItems", "groupId", "sessionId", "command", "commandParams", "taskId"],
+    "task_result_fields": ["type", "id", "sentAt", "senderRole", "senderId", "mentions", "dataItems", "groupId", "sessionId", "taskId", "status", "products", "commandHistory", "statusHistory"]
+  },
+  "identity_delegation_mapping": {
+    "wire_claim": "Message.senderId",
+    "trusted_identity": "authenticated AIC from AIP identity/authentication layer",
+    "delegation_subject": "authenticated AIC",
+    "required_invariant": "Message.senderId MUST equal authenticated AIC before A2EO delegation evaluation"
+  },
+  "not_yet_claimed": [
+    "full AIP v02.01 object coverage",
+    "stream endpoint conformance",
+    "notification endpoint conformance",
+    "group/MQ wire conformance",
+    "official SDK interoperability test vectors",
+    "GB/Z 185 certification or official conformance"
+  ]
+}
