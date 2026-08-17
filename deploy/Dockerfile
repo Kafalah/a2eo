@@ -1,6 +1,6 @@
 # Copyright 2026 Kafalah
 # SPDX-License-Identifier: Apache-2.0
-FROM python:3.12-slim
+FROM python:3.14-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 RUN useradd -r -u 10001 appuser
