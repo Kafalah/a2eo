@@ -3,5 +3,5 @@
 -r requirements.txt
 build>=1,<2
 setuptools>=77
-wheel>=0.44
+wheel>=0.48.0
 PyYAML>=6,<7
