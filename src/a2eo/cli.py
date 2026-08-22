@@ -8,6 +8,7 @@ from dataclasses import asdict
 
 from . import __version__
 from .scenarios import build_demo
+from .cn_quickstart import render_cn_quickstart, render_doctor, run_cn_quickstart, run_doctor
 
 SCENARIOS = [
     "happy",
@@ -66,14 +67,21 @@ def build_parser() -> argparse.ArgumentParser:
         "scenario",
         nargs="?",
         default="happy",
-        choices=[*SCENARIOS, "all"],
-        help="reference scenario to run (default: happy)",
+        choices=[*SCENARIOS, "all", "doctor", "cn-quickstart"],
+        help="运行参考场景；中国开发者首次使用建议先运行 doctor，再运行 cn-quickstart",
     )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.scenario == "doctor":
+        print(render_doctor(run_doctor()))
+        return 0
+    if args.scenario == "cn-quickstart":
+        result = run_cn_quickstart()
+        print(render_cn_quickstart(result))
+        return 0 if result["ok"] else 1
     if args.scenario == "all":
         data = {name: run_named(name)["result"] for name in SCENARIOS}
     else:

@@ -1,50 +1,34 @@
-# A2EO v0.4.4-alpha Handbook / 手册入口
+# A2EO v0.4.5-alpha 手册入口
 
-v0.4.4 起，**中文是第一文档语言，英文保持完整兼容入口**。新人不需要先读规范。
+从 v0.4.5 起，**中文文档是项目默认学习路径**。
 
-## 中国开发者：10-minute path
+## 第一次使用
 
-1. [`README.md`](README.md) — 30 秒理解为什么 timeout 不能直接 retry。
-2. [`docs/zh-CN/quickstart.md`](docs/zh-CN/quickstart.md) — 安装、CLI、三个 Gate。
-3. [`docs/zh-CN/concepts.md`](docs/zh-CN/concepts.md) — Effect / RESERVED / reconcile / delegation / compensation。
-4. [`docs/zh-CN/aip-integration.md`](docs/zh-CN/aip-integration.md) — AIP v2.1 Trust Context 边界。
-5. [`docs/zh-CN/erpnext-demo.md`](docs/zh-CN/erpnext-demo.md) — 第一个真实 ERP Connector 与 response-loss Demo。
+1. [`docs/zh-CN/00-项目总览.md`](docs/zh-CN/00-项目总览.md)
+2. [`docs/zh-CN/01-快速开始.md`](docs/zh-CN/01-快速开始.md)
+3. [`docs/zh-CN/02-核心概念.md`](docs/zh-CN/02-核心概念.md)
+4. 运行 `a2eo doctor`
+5. 运行 `a2eo cn-quickstart`
 
-## English path
+## 开发者路径
 
-- [`README.en.md`](README.en.md)
-- [`docs/en/quickstart.md`](docs/en/quickstart.md)
-- [`docs/en/aip-integration.md`](docs/en/aip-integration.md)
-- [`docs/en/erpnext-demo.md`](docs/en/erpnext-demo.md)
+- Effect：[`docs/zh-CN/03-Effect生命周期.md`](docs/zh-CN/03-Effect生命周期.md)
+- 安全/委托：[`docs/zh-CN/04-安全身份与委托.md`](docs/zh-CN/04-安全身份与委托.md)
+- Connector：[`docs/zh-CN/05-Connector开发.md`](docs/zh-CN/05-Connector开发.md)
+- AIP：[`docs/zh-CN/06-AIP集成.md`](docs/zh-CN/06-AIP集成.md)
+- MCP：[`docs/zh-CN/07-MCP集成.md`](docs/zh-CN/07-MCP集成.md)
+- A2A：[`docs/zh-CN/08-A2A集成.md`](docs/zh-CN/08-A2A集成.md)
+- 恢复：[`docs/zh-CN/09-对账补偿与人工处置.md`](docs/zh-CN/09-对账补偿与人工处置.md)
+- 测试：[`docs/zh-CN/10-一致性与测试.md`](docs/zh-CN/10-一致性与测试.md)
+- ERPNext：[`docs/zh-CN/11-ERPNext真实Demo.md`](docs/zh-CN/11-ERPNext真实Demo.md)
+- PoC：[`docs/zh-CN/12-部署与PoC.md`](docs/zh-CN/12-部署与PoC.md)
+- 贡献：[`docs/zh-CN/13-贡献指南.md`](docs/zh-CN/13-贡献指南.md)
 
-## Architecture / reviewer path
+## 规范/实现边界
 
-- [`POSITIONING.md`](POSITIONING.md) — ownership boundaries.
-- [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) — repository map.
-- [`docs/execution-safety-model-zh-en.md`](docs/execution-safety-model-zh-en.md) — execution safety.
-- [`conformance/aip-trust-context-invariants-v0.4.4-alpha.md`](conformance/aip-trust-context-invariants-v0.4.4-alpha.md) — AIP trust invariants.
-- [`conformance/erpnext-reference-invariants-v0.4.4-alpha.md`](conformance/erpnext-reference-invariants-v0.4.4-alpha.md) — ERPNext reference connector safety.
-- [`SECURITY.md`](SECURITY.md) — security boundary.
+- AIP Trust Context v2：[`conformance/aip-trust-context-invariants-v0.4.5-alpha.md`](conformance/aip-trust-context-invariants-v0.4.5-alpha.md)
+- ERPNext Connector：[`conformance/erpnext-reference-invariants-v0.4.4-alpha.md`](conformance/erpnext-reference-invariants-v0.4.4-alpha.md)
+- Security：[`SECURITY.md`](SECURITY.md)
+- Positioning：[`POSITIONING.md`](POSITIONING.md)
 
-## Connector author path
-
-Read the Connector SPI/SDK and per-operation contract before writing vendor code:
-
-- `connectors/spi.py`
-- `connectors/capabilities.py`
-- `connectors/sdk.py`
-- `connectors/erpnext.py` — first real reference implementation
-- `reliability/connector_runtime.py`
-
-The core rule is simple: **never upgrade retry safety from an optimistic response or from a capability description.** Recovery guarantees belong in a reviewed Connector Contract.
-
-## Release / reviewer path
-
-```bash
-python scripts/run_core_gate.py
-python scripts/run_enterprise_interop_gate.py
-bash scripts/run_integration_gate.sh
-python scripts/check_release_consistency.py
-```
-
-Target: **85 Core + 72 Enterprise Interop + 34 Integration = 191 tests**.
+历史中英混排文档保留用于旧链接兼容，不再是主学习入口。

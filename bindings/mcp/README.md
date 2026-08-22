@@ -1,21 +1,11 @@
-# MCP 2026-07-28 Binding Alpha / MCP 2026-07-28 绑定 Alpha
+# MCP Binding — v0.4.5-alpha
 
-Endpoint: `POST /mcp`
+MCP 在 A2EO 中是**兼容 Binding**。MCP 负责让 Agent/LLM 应用访问 Tool/Resource；A2EO 负责当这些调用会真正改变企业状态时，进行授权、Effect、恢复与证据管理。
 
-Implemented subset:
+```text
+MCP Tool Call → A2EO Operation → Effect → Connector → ERP/MES/WMS/TMS
+```
 
-- `server/discover`
-- `tools/list`
-- `tools/call`
-- strict `MCP-Protocol-Version`, `Mcp-Method`, and applicable `Mcp-Name` header/body validation
-- `-32020 HeaderMismatch` and `-32022 UnsupportedProtocolVersion` behavior for the implemented transport checks
+v0.4.5 不扩展一套新的 MCP 安全/身份体系，只保证已有 Adapter 与测试不退化。
 
-Tools:
-
-1. `a2eo_create_procurement_task`
-2. `a2eo_get_task`
-3. `a2eo_cancel_task`
-
-Tools return both `structuredContent` and a text JSON representation. Task IDs are opaque handles and authorization is checked on every call.
-
-**Status:** experimental MCP 2026-07-28 tool-binding subset, not a claim of complete MCP implementation or certification. It intentionally does not expose real PO/payment side effects.
+中文说明：[`../../docs/zh-CN/07-MCP集成.md`](../../docs/zh-CN/07-MCP集成.md)

@@ -17,7 +17,8 @@ SUITES = [
     "tests.test_connector_contracts",
     "tests.test_reconciliation",
     "tests.test_delegated_execution",
+    "tests.test_cn_quickstart_v045",
 ]
 
 if __name__ == "__main__":
-    raise SystemExit(run_gate(label="CORE", suites=SUITES, expected_total=85, suite_timeout=30))
+    raise SystemExit(run_gate(label="CORE", suites=SUITES, expected_total=88, suite_timeout=30))

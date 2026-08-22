@@ -14,8 +14,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - run: pip install -r requirements-dev.txt
-      - name: Core conformance gate (85)
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip install -e .
+      - name: Clean-checkout package import
+        run: python -c "import a2eo; print(a2eo.__version__)"
+      - name: Core conformance gate (88)
         run: python scripts/run_core_gate.py
 
   enterprise-interop:
@@ -25,8 +28,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - run: pip install -r requirements-dev.txt
-      - name: Enterprise Interop gate (51)
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip install -e .
+      - name: Clean-checkout package import
+        run: python -c "import a2eo; print(a2eo.__version__)"
+      - name: Enterprise Interop gate (87)
         run: python scripts/run_enterprise_interop_gate.py
 
   integration:
@@ -36,9 +42,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - run: pip install -r requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip install -e .
+      - name: Clean-checkout package import
+        run: python -c "import a2eo; print(a2eo.__version__)"
       - name: Distributed + hosted + external crash-window Integration gate (34)
-        run: bash scripts/run_integration_gate.sh
+        run: python scripts/run_integration_gate.py
 
   release-integrity:
     runs-on: ubuntu-latest
@@ -49,6 +58,9 @@ jobs:
           python-version: "3.11"
       - name: Install release verification tooling
         run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip install -e .
+      - name: Clean-checkout package import
+        run: python -c "import a2eo; print(a2eo.__version__)"
       - name: Release metadata consistency
         run: python scripts/check_release_consistency.py
       - name: Publication tree audit

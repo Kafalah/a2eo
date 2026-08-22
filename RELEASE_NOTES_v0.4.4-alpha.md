@@ -20,7 +20,7 @@ v0.4.4 is intentionally not a broad feature expansion. It turns A2EO's China-fac
 
 - `AIPTrustContext` separates upstream identity verification from A2EO enterprise authorization.
 - exact fail-closed binding between authenticated AIC and AIP `senderId`;
-- optional CAI URI binding;
+- optional A2EO experimental CAI reference URI binding (not an ACPs-standardized URI);
 - trusted ACS projection only from Registry / Discovery;
 - active/AIC/protocol validation;
 - Direct RPC / Group / Hybrid / MQ Inbox channel metadata for audit context;

@@ -5,13 +5,19 @@
     "project": "AIP-PUB/ACPs-community",
     "acps_release": "2.1.0",
     "aip_interaction_spec": "ACPs-spec-AIP-v02.01",
-    "related_spec_families": ["AIC", "AIA", "ATR", "ACS", "AIP"]
+    "related_spec_families": [
+      "AIC",
+      "AIA",
+      "ATR",
+      "ACS",
+      "AIP"
+    ]
   },
   "a2eo_boundary": {
     "consumes": [
       "verified authenticated AIC",
       "AIP message senderId",
-      "optional CAI URI identity",
+      "optional A2EO experimental CAI reference URI identity (not ACPs-standardized)",
       "trusted Registry/Discovery ACS projection",
       "interaction channel metadata"
     ],
@@ -27,7 +33,7 @@
   "identity_invariants": [
     "authenticated_aic == message.senderId",
     "identity_verified == true",
-    "if CAI URI is present it equals acps://{authenticated_aic}",
+    "if A2EO experimental CAI reference URI is present it equals a2eo-cai://{authenticated_aic}; ACPs does not define this URI scheme",
     "trusted ACS source is registry or discovery",
     "trusted ACS is active and has the same AIC",
     "ACS skills remain advisory"

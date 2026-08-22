@@ -1,6 +1,6 @@
 # A2EO Introduction & Quick Understanding Guide (English)
 
-**Release: v0.4.4-alpha / Python distribution: 0.4.4a0**  
+**Release: v0.4.5-alpha / Python distribution: 0.4.5a0**  
 **Project: A2EO — Agent-to-Enterprise Operations**  
 **Positioning: trusted execution and interoperability between agents and enterprise operations.**
 
@@ -142,7 +142,7 @@ A useful order for a first technical review is:
 
 ## 7. Current verified scope
 
-v0.4.4-alpha retains three independent gates:
+v0.4.5-alpha retains three independent gates:
 
 - Core: 85
 - Enterprise Interop: 72
@@ -153,7 +153,7 @@ This release is a **China-first AIP trust + real ERP validation release**. It do
 
 ## 8. What this release does not claim
 
-Do not present v0.4.4-alpha as:
+Do not present v0.4.5-alpha as:
 
 - Production Ready, Stable or Certified;
 - full AIP/A2A/MCP conformance or certification;

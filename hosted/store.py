@@ -154,6 +154,8 @@ class Store:
               status TEXT NOT NULL,
               request_hash TEXT NOT NULL,
               request_json TEXT NOT NULL,
+              execution_context_json TEXT,
+              execution_context_hash TEXT,
               external_ref TEXT,
               result_json TEXT,
               compensation_json TEXT,
@@ -212,6 +214,8 @@ class Store:
                 self._ensure_column(c, 'tasks', col, ddl)
             self._ensure_column(c, 'events', 'prev_hash', 'TEXT')
             self._ensure_column(c, 'events', 'event_hash', 'TEXT')
+            self._ensure_column(c, 'effects', 'execution_context_json', 'TEXT')
+            self._ensure_column(c, 'effects', 'execution_context_hash', 'TEXT')
 
     # ---- Agent registry -------------------------------------------------
     def seed_agents(self, agents: list[dict[str, Any]]) -> None:
@@ -505,11 +509,20 @@ class Store:
 
     # ---- Trusted delegation registry -------------------------------------
     def put_delegation(self, grant: dict[str, Any]) -> dict[str, Any]:
+        from governance.operation import CanonicalOperationError, canonical_decimal, normalize_amount, normalize_currency
+
         ts = now()
         required = {"grant_id", "tenant_id", "issuer_principal", "delegate_agent_id", "allowed_actions", "expires_at"}
         missing = sorted(required - set(grant))
         if missing:
             raise ValueError(f"missing delegation fields: {missing}")
+        try:
+            max_amount = normalize_amount(grant.get("max_amount"))
+            grant_currency = normalize_currency(grant.get("currency"), required=max_amount is not None)
+            if max_amount is None and grant_currency is not None:
+                raise CanonicalOperationError("delegation currency cannot be supplied without max_amount")
+        except CanonicalOperationError as exc:
+            raise ValueError(f"invalid delegation money constraint: {exc}") from exc
         sql = '''INSERT INTO delegation_grants(
                 grant_id,tenant_id,issuer_principal,delegate_agent_id,status,allowed_actions_json,resource_prefixes_json,
                 max_amount,currency,expires_at,metadata_json,created_at,updated_at
@@ -523,7 +536,7 @@ class Store:
             c.execute(sql, (
                 grant['grant_id'], grant['tenant_id'], grant['issuer_principal'], grant['delegate_agent_id'], grant.get('status','ACTIVE'),
                 canonical_json(grant.get('allowed_actions',[])), canonical_json(grant.get('resource_prefixes',[])),
-                grant.get('max_amount'), grant.get('currency'), grant['expires_at'], canonical_json(grant.get('metadata',{})), ts, ts
+                canonical_decimal(max_amount), grant_currency, grant['expires_at'], canonical_json(grant.get('metadata',{})), ts, ts
             ))
         return self.get_delegation(grant['grant_id'], grant['tenant_id'])
 
@@ -553,13 +566,13 @@ class Store:
         return self.get_delegation(grant_id, tenant_id)
 
     # ---- Side-effect ledger / Saga substrate --------------------------
-    def reserve_effect(self, task_id: str, effect_key: str, effect_type: str, request: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    def reserve_effect(self, task_id: str, effect_key: str, effect_type: str, request: dict[str, Any], execution_context: dict[str, Any] | None = None) -> tuple[dict[str, Any], bool]:
         """Atomically reserve a side effect before calling an external system.
 
         The `(task_id, effect_key)` uniqueness boundary prevents duplicate PO/booking
         creation after retry or worker recovery.
         """
-        req_hash = digest(request); ts = now()
+        req_hash = digest(request); ctx_hash = digest(execution_context) if execution_context is not None else None; ts = now()
         with self._lock, self.conn() as c:
             c.execute('BEGIN IMMEDIATE')
             try:
@@ -567,17 +580,26 @@ class Store:
                 if old:
                     if not hmac.compare_digest(old['request_hash'], req_hash):
                         raise EffectConflict('same effect_key reused with different request')
+                    old_ctx_hash = old['execution_context_hash']
+                    if ctx_hash is not None and old_ctx_hash is not None and not hmac.compare_digest(old_ctx_hash, ctx_hash):
+                        raise EffectConflict('same effect_key reused with different execution context')
+                    if ctx_hash is not None and old_ctx_hash is None:
+                        raise EffectConflict('existing effect has no execution context; refusing authority context upgrade on replay')
+                    if ctx_hash is None and old_ctx_hash is not None:
+                        raise EffectConflict('existing effect is authority-bound; refusing execution_context downgrade on replay')
                     c.execute('COMMIT')
                     return self._effect_row(old), True
                 effect_id = f'effect-{uuid.uuid4().hex[:16]}'
-                c.execute('''INSERT INTO effects(effect_id,task_id,effect_key,effect_type,status,request_hash,request_json,created_at,updated_at)
-                             VALUES(?,?,?,?,?,?,?,?,?)''',
-                          (effect_id, task_id, effect_key, effect_type, 'RESERVED', req_hash, canonical_json(request), ts, ts))
+                c.execute('''INSERT INTO effects(effect_id,task_id,effect_key,effect_type,status,request_hash,request_json,execution_context_json,execution_context_hash,created_at,updated_at)
+                             VALUES(?,?,?,?,?,?,?,?,?,?,?)''',
+                          (effect_id, task_id, effect_key, effect_type, 'RESERVED', req_hash, canonical_json(request),
+                           canonical_json(execution_context) if execution_context is not None else None, ctx_hash, ts, ts))
                 t = c.execute('SELECT trace_id FROM tasks WHERE task_id=?', (task_id,)).fetchone()
                 if not t:
                     raise KeyError(task_id)
                 self._append_event(c, task_id, t['trace_id'], 'effect.reserved',
-                                   {'effect_id': effect_id, 'effect_key': effect_key, 'effect_type': effect_type, 'request_hash': req_hash}, ts)
+                                   {'effect_id': effect_id, 'effect_key': effect_key, 'effect_type': effect_type, 'request_hash': req_hash,
+                                    'execution_context_hash': ctx_hash}, ts)
                 row = c.execute('SELECT * FROM effects WHERE effect_id=?', (effect_id,)).fetchone()
                 c.execute('COMMIT')
                 return self._effect_row(row), False
@@ -669,7 +691,9 @@ class Store:
 
     def _effect_row(self, r: sqlite3.Row) -> dict[str, Any]:
         return {'effect_id':r['effect_id'],'task_id':r['task_id'],'effect_key':r['effect_key'],'effect_type':r['effect_type'],
-                'status':r['status'],'request':json.loads(r['request_json']),'external_ref':r['external_ref'],
+                'status':r['status'],'request':json.loads(r['request_json']),
+                'execution_context':json.loads(r['execution_context_json']) if r['execution_context_json'] else None,
+                'execution_context_hash':r['execution_context_hash'],'external_ref':r['external_ref'],
                 'result':json.loads(r['result_json']) if r['result_json'] else None,
                 'compensation':json.loads(r['compensation_json']) if r['compensation_json'] else None,
                 'created_at':r['created_at'],'updated_at':r['updated_at']}

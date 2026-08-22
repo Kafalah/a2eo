@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kafalah
 # SPDX-License-Identifier: Apache-2.0
-"""One-command launcher for the v0.4.4-alpha distributed demo / 一键启动多 Agent 实验。"""
+"""One-command launcher for the v0.4.5-alpha distributed demo / 一键启动多 Agent 实验。"""
 from __future__ import annotations
 
 import json, socket, subprocess, sys, tempfile, time

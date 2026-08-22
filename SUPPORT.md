@@ -1,6 +1,6 @@
 # Support / 支持渠道
 
-A2EO v0.4.4-alpha is an experimental open-source project and currently provides **no commercial support SLA** through this repository.
+A2EO v0.4.5-alpha is an experimental open-source project and currently provides **no commercial support SLA** through this repository.
 
 ## Choose the right channel / 选择正确渠道
 

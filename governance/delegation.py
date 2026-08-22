@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
+from governance.operation import CanonicalOperationError, normalize_amount, normalize_currency
+
 
 @dataclass(frozen=True)
 class DelegationDecision:
@@ -58,11 +60,20 @@ def evaluate_delegation(
     if prefixes and not any(resource_id.startswith(p) for p in prefixes):
         return DelegationDecision(False, "DELEGATION_RESOURCE_DENIED", "resource is outside delegated scope")
 
-    max_amount = grant.get("max_amount")
-    if amount is not None and max_amount is not None and float(amount) > float(max_amount):
+    try:
+        amount_value = normalize_amount(amount)
+        currency_value = normalize_currency(currency, required=amount_value is not None)
+        if amount_value is None and currency_value is not None:
+            return DelegationDecision(False, "DELEGATION_CURRENCY_INVALID", "currency cannot be supplied without amount")
+        max_amount_raw = grant.get("max_amount")
+        max_amount = normalize_amount(max_amount_raw) if max_amount_raw is not None else None
+        grant_currency_raw = grant.get("currency")
+        grant_currency = normalize_currency(grant_currency_raw, required=max_amount is not None) if grant_currency_raw is not None or max_amount is not None else None
+    except CanonicalOperationError as exc:
+        return DelegationDecision(False, "DELEGATION_MONEY_INVALID", str(exc))
+    if amount_value is not None and max_amount is not None and amount_value > max_amount:
         return DelegationDecision(False, "DELEGATION_AMOUNT_EXCEEDED", "amount exceeds delegated limit")
-    grant_currency = grant.get("currency")
-    if amount is not None and grant_currency and currency != grant_currency:
+    if amount_value is not None and grant_currency and currency_value != grant_currency:
         return DelegationDecision(False, "DELEGATION_CURRENCY_MISMATCH", "currency does not match delegated limit")
 
     return DelegationDecision(True, "DELEGATION_ALLOWED", "delegation constraints satisfied")

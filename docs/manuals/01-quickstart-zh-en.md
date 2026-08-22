@@ -66,7 +66,7 @@ a2eo happy
 
 ## 2.1 What success looks like / 成功运行应该看到什么
 
-`a2eo happy` returns JSON with two top-level fields: `result` and `audit`. The exact generated identifiers may differ, but the scenario should close deterministically without a traceback. `a2eo --version` should report `a2eo 0.4.4a0`.
+`a2eo happy` returns JSON with two top-level fields: `result` and `audit`. The exact generated identifiers may differ, but the scenario should close deterministically without a traceback. `a2eo --version` should report `a2eo 0.4.5a0`.
 
 Common first-run problems:
 
@@ -134,7 +134,7 @@ bash scripts/run_integration_gate.sh             # 34
 python scripts/check_release_consistency.py
 ```
 
-Expected v0.4.4-alpha total: **191 tests**.
+Expected v0.4.5-alpha total: **209 tests**.
 
 The gates remain separate on purpose. A green Integration process does not prove that Core or Enterprise Interop ran.
 
@@ -188,4 +188,4 @@ A successful local demo/gate does not establish:
 - full AIP wire conformance/certification;
 - safety for unattended real purchasing/payment/industrial control.
 
-Those claims remain explicitly outside the verified v0.4.4-alpha boundary.
+Those claims remain explicitly outside the verified v0.4.5-alpha boundary.

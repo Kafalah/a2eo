@@ -5,7 +5,7 @@
 > **A2EO does not replace AIP, A2A, MCP or future Agent interaction protocols.**  
 > **A2EO 不替代 AIP、A2A、MCP 或未来的 Agent 交互协议。**
 
-A2EO v0.4.4 uses a **China-first, Global-compatible** ecosystem strategy:
+A2EO v0.4.5 uses a **China-first, Global-compatible** ecosystem strategy:
 
 - **AIP** — primary China-facing binding; consume verified AIC/CAI/ACS trust context and AIP interaction identity;
 - **A2A** — compatible Agent-to-Agent collaboration binding;
@@ -30,7 +30,7 @@ A2EO owns the following problem space:
 - auditable human exceptional resolution;
 - trusted delegation/policy for a concrete enterprise operation.
 
-## AIP boundary in v0.4.4
+## AIP boundary in v0.4.5
 
 A2EO consumes AIP trust context; it does not become an AIP CA, identity registry or security replacement.
 
@@ -50,7 +50,7 @@ The ACPs ecosystem mapping is pinned to release `2.1.0`; the exact AIP interacti
 
 ## Non-goals / 非目标
 
-v0.4.4 does not claim:
+v0.4.5 does not claim:
 
 - official AIP / GB/Z 185 certification;
 - production CAI/CA/Registry implementation;

@@ -30,7 +30,7 @@ class ERPNextPurchaseOrderConnector(EnterpriseConnectorBase):
     - no hidden HTTP retry is performed.
 
     The connector intentionally does not implement Purchase Order cancellation in
-    v0.4.4.  ERP business cancellation semantics vary by workflow and should not be
+    the current alpha release. ERP business cancellation semantics vary by workflow and should not be
     approximated by an HTTP DELETE.
     """
 
@@ -77,7 +77,7 @@ class ERPNextPurchaseOrderConnector(EnterpriseConnectorBase):
             "Authorization": f"token {self.api_key}:{self.api_secret}",
             "Accept": "application/json",
             "Content-Type": "application/json",
-            "User-Agent": "A2EO/0.4.4-alpha ERPNext-Reference-Connector",
+            "User-Agent": "A2EO/0.4.5-alpha ERPNext-Reference-Connector",
         }
 
     async def _request(

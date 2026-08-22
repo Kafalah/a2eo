@@ -19,6 +19,6 @@ SAP transaction codes, Kingdee/Yonyou field names, HTTP status handling, FastAPI
 
 ## Versioned specifications / 版本化规范
 
-Current release reuses earlier versioned semantic increments where they remain unchanged. Do not interpret a `v0.4.1` or `v0.4.2` invariant filename as obsolete merely because the implementation release is v0.4.4.
+Current release reuses earlier versioned semantic increments where they remain unchanged. Do not interpret a `v0.4.1` or `v0.4.2` invariant filename as obsolete merely because the implementation release is v0.4.5.
 
 Read next: `spec/`, `schemas/`, `conformance/`, and `docs/architecture.md`.

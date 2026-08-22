@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from hashlib import sha256
+import json
 from typing import Any, Mapping
 
 from governance.delegation import DelegationDecision, authorize_delegation_ref
+from governance.operation import CanonicalOperation
 
 
 class AIPTrustBindingError(RuntimeError):
@@ -15,6 +18,7 @@ class AIPTrustBindingError(RuntimeError):
 TRUSTED_ACS_SOURCES = frozenset({"registry", "discovery"})
 SUPPORTED_AIP_PROTOCOL_VERSIONS = frozenset({"02.01", "v02.01"})
 SUPPORTED_CHANNELS = frozenset({"direct-rpc", "group", "hybrid", "mq-inbox"})
+A2EO_EXPERIMENTAL_CAI_URI_SCHEME = "a2eo-cai"
 
 
 def _non_empty(value: Any, name: str) -> str:
@@ -27,19 +31,22 @@ def _normalized_protocol_version(value: str) -> str:
     text = _non_empty(value, "protocol_version")
     if text not in SUPPORTED_AIP_PROTOCOL_VERSIONS:
         raise AIPTrustBindingError(
-            f"unsupported AIP protocol version {text!r}; v0.4.4 binds the ACPs-spec-AIP-v02.01 interaction surface"
+            f"unsupported AIP protocol version {text!r}; v0.4.5 binds the ACPs-spec-AIP-v02.01 interaction surface"
         )
     return "02.01"
+
+
+def _canonical_hash(value: Mapping[str, Any]) -> str:
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return sha256(raw.encode("utf-8")).hexdigest()
 
 
 @dataclass(frozen=True)
 class TrustedACS:
     """Security-relevant projection of an AIP Agent Card (ACS).
 
-    The ACS is descriptive metadata, not authority.  A2EO only treats it as a
-    trusted identity binding when it was obtained from an AIP registry/discovery
-    path.  Direct ``/.well-known/agent-card.json`` retrieval is intentionally not
-    accepted as a trusted source by default.
+    ACS remains descriptive metadata, never enterprise authority. A2EO accepts it
+    as trusted identity metadata only after it came through Registry/Discovery.
     """
 
     aic: str
@@ -62,34 +69,24 @@ class TrustedACS:
         if not isinstance(active, bool):
             raise AIPTrustBindingError("acs.active must be boolean")
         protocol_version = _normalized_protocol_version(str(document.get("protocolVersion", "")))
-
         raw_security = document.get("securitySchemes") or {}
-        if raw_security is not None and not isinstance(raw_security, Mapping):
+        if not isinstance(raw_security, Mapping):
             raise AIPTrustBindingError("acs.securitySchemes must be an object when present")
-        security_schemes = frozenset(str(k) for k in raw_security.keys()) if raw_security else frozenset()
-
-        skill_ids: list[str] = []
+        skills: list[str] = []
         raw_skills = document.get("skills") or []
         if isinstance(raw_skills, list):
             for skill in raw_skills:
                 if isinstance(skill, Mapping):
                     candidate = skill.get("id") or skill.get("name")
                     if isinstance(candidate, str) and candidate.strip():
-                        skill_ids.append(candidate.strip())
-
+                        skills.append(candidate.strip())
         name = document.get("name")
         entity_user_id = document.get("entityUserId")
         return cls(
-            aic=aic,
-            active=active,
-            protocol_version=protocol_version,
-            source=source,
+            aic=aic, active=active, protocol_version=protocol_version, source=source,
             name=name.strip() if isinstance(name, str) and name.strip() else None,
-            entity_user_id=entity_user_id.strip()
-            if isinstance(entity_user_id, str) and entity_user_id.strip()
-            else None,
-            security_schemes=security_schemes,
-            skill_ids=tuple(skill_ids),
+            entity_user_id=entity_user_id.strip() if isinstance(entity_user_id, str) and entity_user_id.strip() else None,
+            security_schemes=frozenset(str(k) for k in raw_security.keys()), skill_ids=tuple(skills),
         )
 
     def validate_for(self, authenticated_aic: str) -> None:
@@ -102,16 +99,11 @@ class TrustedACS:
         _normalized_protocol_version(self.protocol_version)
 
     def audit_projection(self) -> dict[str, Any]:
-        """Return non-secret ACS evidence safe for A2EO audit events."""
         return {
-            "aic": self.aic,
-            "active": self.active,
+            "aic": self.aic, "active": self.active,
             "protocol_version": _normalized_protocol_version(self.protocol_version),
-            "source": self.source,
-            "name": self.name,
-            "entity_user_id": self.entity_user_id,
+            "source": self.source, "name": self.name, "entity_user_id": self.entity_user_id,
             "security_schemes": sorted(self.security_schemes),
-            # skills are evidence/descriptive metadata only; they never become authority.
             "skill_ids_advisory": list(self.skill_ids),
         }
 
@@ -120,16 +112,8 @@ class TrustedACS:
 class AIPTrustContext:
     """Verified AIP identity/trust evidence consumed by A2EO.
 
-    A2EO does *not* verify CAI certificates or operate the AIP identity registry.
-    Those are upstream AIP responsibilities.  This object accepts the verified
-    result of that layer, binds it to the message ``senderId`` and optional ACS,
-    then exposes a stable A2EO principal for delegation, execution policy and
-    audit.
-
-    ``acps_release`` identifies the upstream ACPs ecosystem release used by this
-    mapping.  ``protocol_version`` identifies the AIP interaction specification;
-    they are deliberately separate because ACPs v2.1.0 still publishes the
-    AIP interaction document as v02.01.
+    A2EO consumes an upstream verification result; it does not issue AIC/CAI,
+    operate a CA, or turn ACS skills into enterprise permissions.
     """
 
     authenticated_aic: str
@@ -152,79 +136,142 @@ class AIPTrustContext:
         _normalized_protocol_version(self.protocol_version)
         if self.acps_release != "2.1.0":
             raise AIPTrustBindingError(
-                f"unsupported ACPs release mapping {self.acps_release!r}; v0.4.4 trust mapping is pinned to 2.1.0"
+                f"unsupported ACPs release mapping {self.acps_release!r}; v0.4.5 trust mapping is pinned to 2.1.0"
             )
         if self.channel not in SUPPORTED_CHANNELS:
             raise AIPTrustBindingError(f"unsupported AIP channel: {self.channel!r}")
         if aic != sender:
-            raise AIPTrustBindingError(
-                "AIP senderId does not match the authenticated AIC; fail closed before delegation evaluation"
-            )
+            raise AIPTrustBindingError("AIP senderId does not match the authenticated AIC; fail closed")
         if self.cai_uri is not None:
-            expected = f"acps://{aic}"
+            expected = f"{A2EO_EXPERIMENTAL_CAI_URI_SCHEME}://{aic}"
             if self.cai_uri != expected:
                 raise AIPTrustBindingError(
-                    f"CAI URI identity mismatch: expected {expected!r}, got {self.cai_uri!r}"
+                    "experimental A2EO CAI reference URI identity mismatch; "
+                    "this URI is not an ACPs-standardized CAI URI"
                 )
         if self.acs is not None:
             self.acs.validate_for(aic)
         return self
 
     def delegation_subject(self) -> str:
-        self.validate()
-        return self.authenticated_aic.strip()
+        self.validate(); return self.authenticated_aic.strip()
 
     def principal(self) -> dict[str, Any]:
         self.validate()
-        return {
-            "principal_type": "AIP_AGENT",
-            "principal_id": self.authenticated_aic.strip(),
-            "protocol": "AIP",
-            "protocol_version": "02.01",
-            "acps_release": self.acps_release,
-            "channel": self.channel,
-        }
+        return {"principal_type": "AIP_AGENT", "principal_id": self.authenticated_aic.strip(),
+                "protocol": "AIP", "protocol_version": "02.01", "acps_release": self.acps_release,
+                "channel": self.channel}
 
     def audit_metadata(self) -> dict[str, Any]:
-        """Return a credential-free trust record suitable for tamper-evident audit."""
         self.validate()
-        data: dict[str, Any] = {
-            **self.principal(),
-            "identity_verified": True,
+        data: dict[str, Any] = {**self.principal(), "identity_verified": True,
             "authentication_method": self.authentication_method,
             "cai_uri": self.cai_uri,
-            "transport_security": self.transport_security,
-        }
+            "cai_uri_semantics": "a2eo-experimental-reference-not-acps-standard",
+            "transport_security": self.transport_security}
         if self.acs is not None:
             data["acs"] = self.acs.audit_projection()
         return data
 
 
-def authorize_aip_trust_context(
-    store: Any,
-    *,
-    delegation_ref: str,
-    tenant_id: str,
-    trust_context: AIPTrustContext,
-    action: str,
-    resource_id: str,
-    amount: float | None = None,
-    currency: str | None = None,
-) -> DelegationDecision:
-    """Resolve A2EO authority using a verified AIP principal plus trusted grant storage.
+@dataclass(frozen=True)
+class AIPEnterpriseAuthorityContext:
+    """Verified AIP trust projected onto one immutable Canonical Operation."""
 
-    ACS skills/capabilities are intentionally *not* converted into permission.
-    The AIP context proves the subject; A2EO's server-side delegation grant proves
-    whether this particular enterprise action is authorized.
+    trust: AIPTrustContext
+    operation: CanonicalOperation
+    delegation_ref: str
+    delegation_tenant_id: str | None
+    issuer_principal: str | None
+    decision: DelegationDecision
+
+    @property
+    def tenant_id(self) -> str:
+        return self.operation.tenant_id
+
+    @property
+    def action(self) -> str:
+        return self.operation.action
+
+    @property
+    def resource_id(self) -> str:
+        return self.operation.resource_id
+
+    def evidence(self) -> dict[str, Any]:
+        trust = self.trust.audit_metadata()
+        op = self.operation.document()
+        data = {
+            "schema": "a2eo.aip-enterprise-authority.v0.4.5",
+            "trust": trust,
+            "canonical_operation": {**op, "operation_hash": self.operation.digest()},
+            "delegation": {
+                "delegation_ref": self.delegation_ref,
+                "tenant_id": self.delegation_tenant_id,
+                "issuer_principal": self.issuer_principal,
+                "delegate_agent_id": self.trust.delegation_subject(),
+                "authority_source": "a2eo-server-side-delegation",
+            },
+            "authorization": {
+                "tenant_id": self.operation.tenant_id,
+                "action": self.operation.action,
+                "resource_id": self.operation.resource_id,
+                "amount": self.operation.amount,
+                "currency": self.operation.currency,
+                "canonical_operation_hash": self.operation.digest(),
+                "allowed": self.decision.allowed,
+                "code": self.decision.code,
+                "reason": self.decision.reason,
+                "capability_is_authority": False,
+            },
+        }
+        data["evidence_hash"] = _canonical_hash(data)
+        return data
+
+
+def bind_aip_enterprise_authority(
+    store: Any, *, delegation_ref: str, trust_context: AIPTrustContext, operation: CanonicalOperation,
+) -> AIPEnterpriseAuthorityContext:
+    """Bind AIP identity and server-side delegation to the exact operation to execute.
+
+    Security invariants:
+    - Task tenant == Canonical Operation/Authority tenant (enforced while building operation)
+    - Delegation tenant == Authority tenant
+    - Authorization dimensions and the exact Connector payload share one operation hash
     """
     subject = trust_context.delegation_subject()
-    return authorize_delegation_ref(
-        store,
-        delegation_ref=delegation_ref,
-        tenant_id=tenant_id,
-        delegate_agent_id=subject,
-        action=action,
-        resource_id=resource_id,
-        amount=amount,
-        currency=currency,
+    issuer = None
+    delegation_tenant = None
+    try:
+        grant = store.get_delegation(delegation_ref)
+        delegation_tenant = grant.get("tenant_id")
+        issuer = grant.get("issuer_principal")
+        if delegation_tenant != operation.tenant_id:
+            decision = DelegationDecision(
+                False, "DELEGATION_TENANT_MISMATCH",
+                "delegation tenant does not match task/authority tenant",
+            )
+        else:
+            decision = authorize_delegation_ref(
+                store, delegation_ref=delegation_ref, tenant_id=operation.tenant_id,
+                delegate_agent_id=subject, action=operation.action, resource_id=operation.resource_id,
+                amount=operation.amount, currency=operation.currency,
+            )
+    except KeyError:
+        decision = DelegationDecision(False, "DELEGATION_NOT_FOUND", "trusted delegation reference was not found")
+
+    return AIPEnterpriseAuthorityContext(
+        trust=trust_context, operation=operation, delegation_ref=delegation_ref,
+        delegation_tenant_id=delegation_tenant, issuer_principal=issuer, decision=decision,
     )
+
+
+def authorize_aip_trust_context(store: Any, **kwargs: Any) -> DelegationDecision:
+    """Compatibility helper for pre-v0.4.5 decision-only callers.
+
+    It does not execute an Effect and therefore cannot provide Canonical Operation
+    binding. New execution code MUST use ``bind_aip_enterprise_authority`` with a
+    ``CanonicalOperation``.
+    """
+    trust_context = kwargs.pop("trust_context")
+    subject = trust_context.delegation_subject()
+    return authorize_delegation_ref(store, delegate_agent_id=subject, **kwargs)

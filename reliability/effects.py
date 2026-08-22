@@ -48,6 +48,7 @@ async def execute_effect(
     request: dict[str, Any],
     invoke: Callable[[str], Awaitable[tuple[str, dict[str, Any]]]],
     downstream_retry_safe: bool,
+    execution_context: dict[str, Any] | None = None,
 ) -> EffectExecutionResult:
     """Execute one external side effect with fencing + durable idempotency intent.
 
@@ -60,7 +61,7 @@ async def execute_effect(
     to deduplicate the same stable key.
     """
     store.assert_lease(task_id, worker_id, lease_token)
-    effect, replayed = store.reserve_effect(task_id, effect_key, effect_type, request)
+    effect, replayed = store.reserve_effect(task_id, effect_key, effect_type, request, execution_context)
 
     if replayed and effect["status"] == "COMPLETED":
         return EffectExecutionResult(effect=effect, replayed=True, external_call_performed=False)

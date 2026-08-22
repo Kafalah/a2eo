@@ -1,78 +1,27 @@
 # A2EO Roadmap / 路线图
 
-**Copyright 2026 Kafalah — Apache-2.0**
+## Current: v0.4.5-alpha — 中文闭环 + AIP Trust Context v2
 
-This roadmap communicates direction, not a contractual delivery promise. Safety/conformance evidence takes priority over calendar dates. / 本路线图用于表达方向，不构成交付时间承诺；安全性与一致性证据优先于时间表。
+目标不是继续堆协议，而是让中国开发者能快速理解、运行、验证，并把 AIP 可信身份完整延伸到企业本次授权与 Effect Evidence。
 
-## Current: v0.4.4-alpha — AIP & ERP Interoperability / 中国本土化验证
+- 中文文档主路径 00–13；
+- `a2eo doctor` / `a2eo cn-quickstart`；
+- AIP Identity → Delegation → Authorization → Effect Evidence；
+- MCP/A2A 兼容冻结；
+- ERPNext 真实 Demo 保持；
+- 209-test release target。
 
-Current focus:
+## Next: v0.4.6-alpha — Connector Conformance + Multi-ERP Reality Validation
 
-- Chinese-first onboarding, English compatibility surface;
-- AIP as the primary China-facing binding while MCP/A2A remain compatible;
-- ACPs v2.1.0 Trust Context consumption without reimplementing AIP identity infrastructure;
-- exact AIP v02.01 Direct RPC subset retained;
-- real ERPNext Purchase Order Connector;
-- response-lost-after-commit fault demo and external-truth reconciliation;
-- three independent release gates: **85 Core + 72 Enterprise Interop + 34 Integration = 191 tests**.
+- Connector Conformance Test Kit；
+- 第二个真实开源 ERP Connector（优先评估 Odoo）；
+- 更多 commit-after-timeout / async cancel / weak NOT_FOUND 故障向量；
+- 继续收集中国企业软件与工业物流现实案例。
 
-Public goal: obtain real developer/ERP integration feedback rather than broaden protocol claims.
+## Later
 
-## Next alpha line: community + reality validation
-
-Priorities are evidence-driven rather than feature-count-driven:
-
-1. **External feedback loop** — triage public issues/discussions and turn recurring confusion into docs/tests.
-2. **Enterprise reality reports** — capture real ERP/MES/WMS/TMS operation behavior: idempotency, lookup consistency, asynchronous cancel, partial success and manual reconciliation.
-3. **Connector test kit** — turn dangerous connector-author mistakes into reusable negative conformance tests.
-4. **SDK-neutral contract surface** — make schemas/vectors the source of truth rather than the Python implementation.
-5. **Trusted Identity Adapter abstraction** — advance AIC/CAI/mTLS/OIDC/IAM integration boundaries without claiming production IAM.
-6. **Shadow Evidence Comparison** — compare Agent proposal, human action, existing-system decision, policy decision and eventual outcome for PoC evidence.
-7. **Late-response conflict policy** — strengthen interactions between remote late results and completed manual resolution.
-
-## v0.5.x-alpha candidate direction
-
-Only after the underlying contracts are stable enough:
-
-- language-neutral conformance vectors;
-- TypeScript basic SDK candidate;
-- stronger Connector capability negotiation/versioning;
-- richer evidence contract;
-- expanded AIP exact mapping **only where current official primary sources can be verified**;
-- first external Design Partner / Enterprise PoC feedback written back into profile/validation material.
-
-## Beta readiness direction
-
-A Beta should require more than additional code. Candidate gates include:
-
-- repeat external contributors/reviewers;
-- at least one real enterprise integration/design-partner validation cycle;
-- stable migration/versioning rules for Connector contracts;
-- Python SDK maturity plus at least one additional language SDK backed by shared vectors;
-- documented operational/security limits;
-- no known ambiguity that could authorize blind external mutation replay.
-
-## Stable readiness direction
-
-Stable is **not planned by date**. It should require demonstrated compatibility/process maturity, governance maturity, durable release/security practices, and enterprise validation. Production-grade IAM, HA, audit infrastructure, vendor connectors or certification may remain separate deliverables and must never be inferred from a Stable profile label alone.
-
-## Explicitly not a near-term priority
-
-- more fake agents for appearance;
-- dashboard/fancy UI as the primary workstream;
-- unverified SAP/用友/金蝶 compatibility claims;
-- fake certification/industry-standard claims;
-- direct LLM control of PLC/robot/industrial safety systems;
-- real payment/banking automation in the alpha reference implementation.
-
-## How roadmap decisions change / 路线如何调整
-
-Open an issue/discussion with a concrete protocol, safety, interoperability or enterprise-reality gap. Strong proposals explain:
-
-- what real scenario cannot currently be expressed safely;
-- which layer should own the change;
-- security/reliability failure modes;
-- backward-compatibility impact;
-- positive and negative conformance tests.
-
-Final project-scope/release decisions remain governed by [`GOVERNANCE.md`](GOVERNANCE.md).
+- Enterprise Evidence / Policy 深化；
+- 多语言 SDK / TypeScript SDK；
+- 外部贡献 Connector；
+- 企业设计伙伴与真实 PoC；
+- 以外部采用而非代码量决定 Beta。

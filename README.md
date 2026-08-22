@@ -1,238 +1,307 @@
 # A2EO — Agent-to-Enterprise Operations
 
-**面向企业真实业务操作的 Agent 安全执行层**  
-**China-first · Global-compatible · Experimental Public Alpha**
+**让 AI Agent 更安全地执行真实企业操作**  
+**中文优先 · China-first · Global-compatible · Experimental Public Alpha**
 
-[简体中文](README.md) | [English](README.en.md) · [文档入口](HANDBOOK.md) · [路线图](ROADMAP.md) · [安全边界](SECURITY.md)
+[中文文档中心](docs/zh-CN/README.md) | [English](README.en.md) | [快速开始](docs/zh-CN/01-快速开始.md) | [AIP 集成](docs/zh-CN/06-AIP集成.md) | [安全边界](SECURITY.md)
 
-> **v0.4.4-alpha / `0.4.4a0`**：中国开发者优先版本。AIP 成为国内首选 Binding，MCP / A2A 继续保持兼容；新增 ACPs v2.1.0 Trust Context 映射与 ERPNext 真实 Connector。A2EO 不替代 AIP、MCP、A2A，也不重新实现它们的身份系统。
+> **v0.4.5-alpha / `0.4.5a0` — Chinese Documentation & AIP Trust Release**  
+> 这一版不追求更多协议和更多 ERP，而是解决两个问题：**中国开发者能不能快速理解并跑通 A2EO；AIP 已验证的可信身份能不能安全贯穿到一次真实企业操作的授权、Effect 与证据。**
 
-## 30 秒理解 A2EO
+## 30 秒理解：A2EO 到底解决什么？
 
 AI Agent 能调用 ERP API，不代表它能安全地改变企业业务状态。
-
-最危险的情况不是“API 报错”，而是：
 
 ```text
 Agent：创建采购订单
         ↓
-ERPNext：订单实际上已经创建成功
+ERP：订单实际上已经创建成功
         ↓
 网络：响应丢失 / timeout
         ↓
-Agent：不知道成功还是失败
+Agent：只知道“没收到成功响应”
         ↓
-直接 retry？ → 可能生成第二张采购单
+直接重试？
+        ↓
+可能创建第二张采购单
 ```
 
-A2EO 把这类真实副作用显式建模为稳定 `Effect`：
+A2EO 不把 timeout 当成“没发生”，而是给真实副作用建立稳定 `Effect`：
 
 ```text
-stable effect_key
+稳定 effect_key
       ↓
-RESERVED          ← 此时含义是“外部结果未知”，不是“没有发生”
+RESERVED       ← 表示“外部结果尚未证明”，不是“没有发生”
       ↓
 INVOKE
       ↓
-response lost
+响应丢失
       ↓
-RECONCILE         ← 按同一个 effect_key 查询 ERP 外部真相
+RECONCILE      ← 查询 ERP 外部事实
       ↓
 FOUND
       ↓
-CONFIRMED         ← 不盲目重试，不制造第二张单
+确认原操作，不盲目创建第二张单
 ```
 
-**一句话定位：AIP / MCP / A2A 让 Agent 能连接、发现、认证、协作和调用；A2EO 负责在一次操作真正改变 ERP / MES / WMS / TMS 后，仍然能够可靠确认、恢复、补偿和审计。**
+**一句话：AIP / MCP / A2A 负责让 Agent 连接、发现、认证、协作和调用；A2EO 负责这些能力真正改变 ERP / MES / WMS / TMS 后，操作仍然可授权、可识别、可恢复、可审计。**
 
-## v0.4.4 为什么把 AIP 放到第一优先级
+---
 
-A2EO 现在采用 **China-first, Global-compatible** 的 Binding 策略：
+## 第一次使用：只跑这 3 条命令
 
-```text
-                        Agent Ecosystem
-                             │
-             ┌───────────────┼───────────────┐
-             │               │               │
-            AIP             A2A             MCP
-      国内首选互联路径     Agent 协作       Tool / Resource
-             │               │               │
-             └───────────────┼───────────────┘
-                             ▼
-                       A2EO Binding Layer
-                             ▼
-                       A2EO Execution Core
-          Effect / Reservation / Confirmation / Reconcile
-               Delegation / Compensation / Audit Evidence
-                             ▼
-                    Connector SPI / SDK
-                             ▼
-                    ERP / MES / WMS / TMS
-```
-
-### AIP 深度绑定，但不越界
-
-v0.4.4 新增 `bindings.aip.AIPTrustContext`，消费上游 AIP 已验证的可信上下文：
-
-- `authenticated_aic`：经 AIP 身份/传输层验证后的 AIC；
-- `senderId`：必须与已验证 AIC 完全一致，防止消息自报身份冒充；
-- CAI URI：若提供，必须绑定到同一 AIC；
-- ACS：仅接受 Registry / Discovery 来源作为可信身份元数据，并检查 `active`、AIC、协议版本；
-- Direct RPC / Group / Hybrid / MQ Inbox：可携带一致的 A2EO Principal / Audit Context；
-- **ACS skills / capabilities 只作为描述性证据，不自动变成企业操作权限。**
-
-随后 A2EO 再用自己的服务端 Delegation / Policy 判断：
-
-```text
-AIP：你是谁、可信身份是什么
-        ↓
-A2EO：这一次 purchase_order.create 是否被授权
-        ↓
-A2EO：为这一次业务意图生成稳定 Effect Identity
-        ↓
-ERPNext：执行真实副作用
-        ↓
-A2EO：确认 / reconcile / 人工异常闭环
-```
-
-> 版本细节：ACPs 社区发行版是 **v2.1.0**；当前 A2EO 精确交互线协议映射仍锁定官方 `ACPs-spec-AIP-v02.01`。这两个版本号不是一回事，v0.4.4 在代码中明确分离 `acps_release="2.1.0"` 与 `protocol_version="02.01"`。
-
-详见：[AIP v2.1 Trust Context 集成](docs/zh-CN/aip-integration.md)。
-
-## 第一个真实企业 Connector：ERPNext
-
-v0.4.4 新增 `ERPNextPurchaseOrderConnector`，不是 Fake ERP：
-
-- 使用 Frappe / ERPNext REST API 创建真实 `Purchase Order`；
-- 使用 Token Auth；
-- 把稳定 A2EO `effect_key` 写入 ERPNext 自定义字段（默认 `custom_a2eo_effect_key`）；
-- timeout / 5xx / response lost 不会被错误标成“失败且未发生”；
-- 可按 effect key 查询外部 Purchase Order 并 reconcile；
-- 若查询到多个相同 effect key，判定 `UNKNOWN`，不猜；
-- 默认 **不** 宣称自动重试安全；只有操作者明确确认 ERPNext 端该字段具有唯一约束后，才可设置 `effect_key_unique=True`；
-- v0.4.4 不伪造“通用 Purchase Order compensation”，因为 ERP 取消/撤销语义取决于真实业务工作流。
-
-真实故障演示见：[ERPNext Demo](docs/zh-CN/erpnext-demo.md)。
-
-## 5 分钟本地 Quickstart
-
-### 1. 从源码安装
+要求 Python 3.11+。
 
 ```bash
-git clone https://github.com/Kafalah/a2eo.git
-cd a2eo
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-python -m pip install -U pip
 python -m pip install -e .
+a2eo doctor
+a2eo cn-quickstart
 ```
 
-### 2. 看 CLI 是否可用
+`a2eo doctor` 会用中文检查本地环境。
+
+`a2eo cn-quickstart` **不需要 Docker、不需要 ERPNext、不需要真正 AIP CA/Registry**，会在本地跑完：
+
+```text
+模拟上游已验证 AIP 身份
+        ↓
+A2EO 服务端委托
+        ↓
+本次企业操作授权
+        ↓
+稳定 Effect
+        ↓
+本地教学 Connector
+        ↓
+PO-000001
+        ↓
+Trust / Delegation / Authorization Evidence
+        ↓
+防篡改事件链验证
+```
+
+成功时你会看到：
+
+```text
+结果：✅ 已跑通
+...
+本次授权：True (DELEGATION_ALLOWED)
+Effect 状态：COMPLETED
+外部对象：PO-000001
+审计链校验：True
+```
+
+然后按中文文档中心继续：[`docs/zh-CN/README.md`](docs/zh-CN/README.md)。
+
+---
+
+## v0.4.5 的核心技术升级：AIP Trust Context v2
+
+v0.4.4 已经完成 AIP `AIC / senderId / CAI / ACS provenance / channel` 的可信投影。v0.4.5 继续向企业真实授权推进：
+
+```text
+AIP 已验证身份
+ AIC / senderId / CAI / ACS / channel
+                 ↓
+          AIPTrustContext
+                 ↓
+       A2EO Principal
+                 ↓
+  server-side delegation_ref
+                 ↓
+issuer / tenant / action / resource / amount / currency
+                 ↓
+       Authorization Decision
+                 ↓
+     Effect execution_context
+                 ↓
+      Audit / Reconciliation
+```
+
+新增 `AIPEnterpriseAuthorityContext` 和 `bind_aip_enterprise_authority()`，用于把**可信身份**与**企业权限**明确分开。
+
+### 最重要的规则：
+> **CAI 边界说明：** ACPs v02.01 将 CAI 定义为智能体身份证书（Certificate of Agent Identity）。A2EO 的可选 `a2eo-cai://{AIC}` 只是项目自己的实验性引用映射，不是 ACPs 官方 URI scheme，也不构成 AIP/ACPs 认证声明。
+
+Capability ≠ Authority
+
+错误：
+
+```text
+ACS.skills = purchase_order.create
+→ 自动允许采购
+```
+
+A2EO 的做法：
+
+```text
+ACS skill = 能力描述
+        ↓
+AIP 上游身份验证
+        ↓
+A2EO 从服务端可信存储解析 delegation_ref
+        ↓
+检查 tenant / action / resource / amount / currency / expiry
+        ↓
+本次 Authorization Decision
+```
+
+**Agent 声称“会做什么”，永远不等于企业已经授权它做这一次操作。**
+
+### Trust Context 现在真正进入 Effect
+
+v0.4.5 的 Effect 可以持久化经过清洗的 `execution_context`，包括：
+
+- 哪个 AIP Agent 发起；
+- 通过哪个 AIP channel；
+- 代表谁/由谁委托；
+- 哪个 `delegation_ref`；
+- 本次具体 action / resource / 金额 / 币种；
+- 为什么允许/拒绝；
+- Evidence Hash。
+
+同时增加一条 fail-closed 规则：
+
+> **同一个 `effect_key` 不能在不同企业授权上下文下被重新利用。**
+
+业务 payload 一样，不代表“代表谁执行、由谁授权”也一样。
+
+---
+
+## AIP / MCP / A2A 的位置
+
+```text
+                       Agent Ecosystem
+                            │
+            ┌───────────────┼───────────────┐
+            │               │               │
+           AIP             MCP             A2A
+      国内优先互联路径    Tool/Resource    Agent 协作
+            │               │               │
+            └───────────────┼───────────────┘
+                            ▼
+                      A2EO Binding
+                            ▼
+                  A2EO Execution Core
+      Identity Projection / Delegation / Authorization
+        Effect / Reconciliation / Compensation / Evidence
+                            ▼
+                      Connector SPI
+                            ▼
+                   ERP / MES / WMS / TMS
+```
+
+v0.4.5 的策略很明确：
+
+- **AIP：重点推进 Trust Context → Enterprise Authority。**
+- **MCP：兼容维护，不重新造 MCP 安全体系。**
+- **A2A：兼容维护，不重新造 A2A 安全体系。**
+
+A2EO 不做自己的 AIP CA、Agent Registry 或通用 Authorization Server。
+
+### AIP 版本说明
+
+当前映射明确区分：
+
+- ACPs 社区发行映射：`2.1.0`
+- AIP interaction wire：`ACPs-spec-AIP-v02.01` 已验证子集
+
+它们不是同一个版本号。详见 [`docs/zh-CN/06-AIP集成.md`](docs/zh-CN/06-AIP集成.md)。
+
+---
+
+## 真实 ERP 参考：ERPNext
+
+项目保留 `ERPNextPurchaseOrderConnector` 和 response-loss-after-commit Demo：
+
+- REST API + Token Auth；
+- 稳定 A2EO effect key 写入 ERPNext 自定义字段；
+- timeout/5xx/响应丢失不会被错误标记成“确定没发生”；
+- 可按 effect key 查询 Purchase Order；
+- 多条匹配 → `UNKNOWN`，不猜；
+- 默认不宣称自动 retry 安全；
+- 没有真实唯一约束，就不会为了 Demo 好看偷偷重试；
+- 不伪造通用 ERP compensation。
+
+详见 [`docs/zh-CN/11-ERPNext真实Demo.md`](docs/zh-CN/11-ERPNext真实Demo.md)。
+
+---
+
+## 中文文档已经成为主路径
+
+从 v0.4.5 开始，新用户不需要先读英文或中英混排手册：
+
+1. [00 项目总览](docs/zh-CN/00-项目总览.md)
+2. [01 快速开始](docs/zh-CN/01-快速开始.md)
+3. [02 核心概念](docs/zh-CN/02-核心概念.md)
+4. [03 Effect 生命周期](docs/zh-CN/03-Effect生命周期.md)
+5. [04 安全、身份与委托](docs/zh-CN/04-安全身份与委托.md)
+6. [05 Connector 开发](docs/zh-CN/05-Connector开发.md)
+7. [06 AIP 集成](docs/zh-CN/06-AIP集成.md)
+8. [07 MCP 集成](docs/zh-CN/07-MCP集成.md)
+9. [08 A2A 集成](docs/zh-CN/08-A2A集成.md)
+10. [09 对账、补偿与人工处置](docs/zh-CN/09-对账补偿与人工处置.md)
+11. [10 一致性与测试](docs/zh-CN/10-一致性与测试.md)
+12. [11 ERPNext 真实 Demo](docs/zh-CN/11-ERPNext真实Demo.md)
+13. [12 部署与 PoC](docs/zh-CN/12-部署与PoC.md)
+14. [13 贡献指南](docs/zh-CN/13-贡献指南.md)
+
+历史 `*-zh-en.md` 文档暂时保留以兼容旧链接，但不再作为中国开发者主入口。
+
+---
+
+## 一键验证
+
+跨平台推荐：
 
 ```bash
-a2eo happy
+python scripts/run_release_gate.py
 ```
 
-### 3. 跑三个独立 Gate
+它会运行 Core、Enterprise Interop、Integration、Release Consistency 和 Publication Audit。
+
+也可以单独运行：
 
 ```bash
 python scripts/run_core_gate.py
 python scripts/run_enterprise_interop_gate.py
-bash scripts/run_integration_gate.sh
+python scripts/run_integration_gate.py
 ```
 
-v0.4.4 的发布基线目标：
+> 这些是 A2EO 自己的回归与 conformance evidence，不代表 AIP 官方认证、ERPNext 厂商认证、GB/Z 185 认证或生产认证。
 
-```text
-85 Core
-72 Enterprise Interop
-34 Integration
----------------------
-191 tests
-```
+---
 
-> 这些测试是 A2EO 自己的回归 / conformance evidence，不代表 AIP 官方认证、ERPNext 官方认证、生产环境认证或任何国家标准符合性认证。
+## 8 条设计底线
 
-### 4. 最小 AIP Trust Context
+1. **Capability ≠ Authority**：能力描述不等于企业授权。
+2. **`RESERVED` ≠ 未发生**：表示外部事实尚未证明。
+3. **Timeout ≠ rollback**：网络失败不能证明 ERP 没提交。
+4. **No hidden retry**：Connector 不偷偷重试真实 mutation。
+5. **External truth wins**：恢复以真实企业系统事实为准。
+6. **Weak NOT_FOUND cannot authorize replay**：弱查询不到不能证明从未发生。
+7. **Compensation is also an Effect**：撤销同样需要稳定身份和恢复。
+8. **Human exceptional control is durable**：无法自动证明时进入可审计人工闭环，不让 Agent 猜。
 
-```python
-from bindings.aip import AIPTrustContext
+---
 
-AIC = "1.2.156.3088.1.1.34C2.478BDF.3GF546.0JU4"
+## A2EO 现在不是什么
 
-ctx = AIPTrustContext(
-    authenticated_aic=AIC,          # 必须来自上游已验证身份边界
-    message_sender_id=AIC,          # AIP wire senderId
-    identity_verified=True,
-    authentication_method="CAI/mTLS",
-    cai_uri=f"acps://{AIC}",
-    transport_security="TLS1.3+mTLS",
-)
-
-print(ctx.principal())
-print(ctx.audit_metadata())
-```
-
-A2EO **不会**把 `identity_verified=True` 当成自己完成了证书验证；在真实部署中，这个字段必须由你的 AIP Gateway / Identity Adapter 在完成 CAI/mTLS/AIA 验证后生成。
-
-## 设计底线
-
-A2EO v0.4.4 继续坚持这些不变量：
-
-1. **Agent capability ≠ enterprise authorization**：能描述“会创建采购单”不等于有权创建这一张采购单。
-2. **`RESERVED` ≠ 未发生**：它表示外部结果尚未被证明。
-3. **Timeout ≠ rollback**：网络失败不能证明 ERP 没有提交。
-4. **No hidden retry**：Connector 不偷偷重试真实副作用。
-5. **External truth wins**：恢复必须以 ERP/WMS/MES/TMS 可验证外部事实为准。
-6. **Weak NOT_FOUND cannot authorize replay**：普通查询不到不等于“确定从未发生”。
-7. **Compensation is also an Effect**：撤销本身同样可能 timeout，同样需要稳定身份和恢复。
-8. **Human exceptional control is durable**：无法自动证明时，必须进入可审计人工异常闭环，而不是猜。
-
-## 项目不是这些东西
-
-A2EO 当前**不是**：
+当前版本不是：
 
 - 中国版 MCP；
-- AIP 的竞争协议；
-- A2A 的替代品；
+- AIP 竞争协议；
+- A2A 替代品；
 - 通用工作流引擎；
-- ERP 厂商 SDK 大全；
-- 生产级 IAM / CA / Registry 实现；
-- SAP、用友、金蝶、ERPNext 的官方认证产品；
-- 国家标准认证或符合性认证。
+- 生产级 IAM / CA / Registry；
+- SAP、用友、金蝶、ERPNext 官方认证产品；
+- 国家标准认证产品；
+- 可直接无人值守控制支付、PLC、机器人或高风险工业设备的生产系统。
 
-更准确的关系是：
-
-> **Connect with AIP / MCP / A2A. Execute enterprise effects safely with A2EO.**
-
-## 文档路线
-
-- 中国开发者第一次使用：[`docs/zh-CN/quickstart.md`](docs/zh-CN/quickstart.md)
-- 核心概念：[`docs/zh-CN/concepts.md`](docs/zh-CN/concepts.md)
-- AIP v2.1 Trust Context：[`docs/zh-CN/aip-integration.md`](docs/zh-CN/aip-integration.md)
-- ERPNext 真实 Demo：[`docs/zh-CN/erpnext-demo.md`](docs/zh-CN/erpnext-demo.md)
-- 英文入口：[`README.en.md`](README.en.md)
-- 完整手册索引：[`HANDBOOK.md`](HANDBOOK.md)
-- 架构定位：[`POSITIONING.md`](POSITIONING.md)
-- Roadmap：[`ROADMAP.md`](ROADMAP.md)
-
-## 当前状态与边界
-
-**v0.4.4-alpha 是 Experimental Public Alpha。**
-
-它的目标是提供：
-
-- 可审查的企业副作用执行语义；
-- AIP / MCP / A2A 共生 Binding；
-- 中国开发者优先的文档和参考路径；
-- 可复现的安全失败案例；
-- 第一个真实 ERP Connector；
-- 公开的 conformance / regression evidence。
-
-它还没有资格承诺：生产级高可用、企业 SLA、真实厂商兼容认证、完整 AIP SDK/Registry/CAI 实现或工业安全系统直接控制。
+**A2EO v0.4.5-alpha 仍是 Experimental Public Alpha。**
 
 ## License
 
 Apache License 2.0 · Copyright 2026 Kafalah
 
-欢迎用具体的企业现实问题来挑战 A2EO：**“外部系统实际已提交，但响应丢失时，你们现在怎么处理 Agent retry？”** 这类 Issue 对项目比单纯增加抽象模块更有价值。
+如果你做企业 Agent 集成，最有价值的反馈不是“支持再多一个协议”，而是告诉项目一个真实问题：**外部系统已经 commit、但响应丢失时，你们今天是怎么处理 retry 的？**

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:a2eo:schema:v0.4.2:effect-record",
-  "title": "A2EO Side Effect Record / 外部副作用记录",
+  "$id": "urn:a2eo:schema:v0.4.5:effect-record",
+  "title": "A2EO Effect Record / 企业副作用执行记录",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -67,6 +67,19 @@
     "updated_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "execution_context": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Sanitized trust/delegation/authorization evidence bound at reservation time."
+    },
+    "execution_context_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
   }
 }

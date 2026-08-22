@@ -1,82 +1,40 @@
-# Contributing to A2EO / 贡献指南
+# 参与 A2EO / Contributing
 
-Thank you for contributing. A2EO prioritizes **safety, protocol clarity, reproducibility, enterprise reality and honest claim boundaries** over feature count.
+感谢你愿意参与 A2EO。当前项目最重视：**安全边界、企业现实、可复现测试、中文新人体验、诚实的兼容性声明。**
 
-## Fast path for a first contribution / 第一次贡献
-
-1. Fork/clone the repository and create a focused branch.
-2. Install development requirements: `python -m pip install -r requirements-dev.txt`.
-3. Make one coherent change with the relevant tests/docs.
-4. Run the affected gate; before final submission, run all release checks shown below.
-5. Open a PR using the repository template and explain the safety/claim impact.
-
-Documentation fixes and negative regression tests are valuable first contributions.
-
-## Choose the right entry point / 先选正确入口
-
-- reproducible bug → Bug Issue Form;
-- normative/profile change → Protocol / Profile Proposal;
-- real Connector/ERP behavior → Enterprise Reality / Connector form;
-- open-ended architecture question → GitHub Discussion once enabled;
-- security vulnerability → **private reporting under `SECURITY.md`**, never public exploit details.
-
-## Engineering invariants / 工程底线
-
-1. Keep Core vendor/transport neutral: **Core defines WHAT; Binding/Connector defines HOW**.
-2. Do not let agent-supplied claims become trusted identity, delegation, approval or recovery guarantees.
-3. Treat uncertain external side effects as unknown; never add blind replay to make a test pass.
-4. Forward-operation recovery guarantees do not automatically apply to compensation.
-5. Add positive and negative/adversarial regression tests for security/reliability changes.
-6. Update relevant spec/schema/manual/changelog when behavior changes.
-7. Do not claim vendor compatibility, official certification, production readiness or full AIP conformance without evidence.
-8. SDK convenience must not become a second, looser protocol contract.
-
-## Local verification / 本地验证
-
-Run the three gates independently:
+## 中国开发者第一次贡献
 
 ```bash
-python scripts/run_core_gate.py
-python scripts/run_enterprise_interop_gate.py
-bash scripts/run_integration_gate.sh
-python scripts/check_release_consistency.py
+python -m pip install -r requirements-dev.txt
+a2eo doctor
+python scripts/run_release_gate.py
 ```
 
-Current v0.4.4-alpha baseline: **85 Core + 72 Enterprise Interop + 34 Integration = 191 tests**.
+然后做一个聚焦的修改，补相应测试/文档，再提交 PR。
 
-For package-surface changes also run:
+## 当前最需要的贡献
 
-```bash
-rm -rf dist build *.egg-info
-python -m pip wheel . --no-build-isolation --no-deps -w dist
-python scripts/verify_wheel.py
-```
+- 中文文档中的难懂、断链、命令跑不通问题；
+- timeout / response-loss / partial-success 负向测试；
+- ERP/MES/WMS/TMS 的真实操作语义反馈；
+- Connector 的幂等、查询、取消、人工恢复研究；
+- AIP/MCP/A2A Binding 兼容修复；
+- 不含客户秘密的企业故障案例。
 
-## Protocol/profile proposal checklist / 规范提案检查
+## PR 请说明
 
-A strong proposal explains:
+1. 解决什么问题；
+2. 是否改变安全不变量；
+3. 是否改变协议/厂商兼容声明；
+4. 哪些测试验证了它；
+5. 如果是 Connector，timeout 和 commit-after-response-loss 怎么处理。
 
-- the real scenario that cannot currently be expressed safely;
-- which layer owns the change;
-- known/unknown external facts;
-- identity/authorization implications;
-- retry/reconcile/compensation implications;
-- backward compatibility;
-- positive and negative tests;
-- claim-status change, if any.
+## 安全与隐私
 
-## Pull request scope / PR 范围
+不要提交：真实客户数据、API Token、Secret、Private Key、内部 URL、未获许可代码。
 
-Prefer focused PRs. Large refactors that mix normative changes, dependency upgrades and unrelated formatting are harder to review safely. Maintainers may ask to split them.
+## 项目边界
 
-## Security issues / 安全问题
+A2EO 宁可 fail-closed，也不为了 Demo 或测试通过而假设外部操作没有发生。`Capability ≠ Authority`、`RESERVED ≠ no effect` 是贡献时必须保留的核心规则。
 
-Follow `SECURITY.md`. Never put credentials, private enterprise data, real exploit details or sensitive logs into a public issue/fixture/report.
-
-## Licensing / 贡献许可
-
-Project-original material is Apache-2.0. By intentionally submitting a contribution, you agree that it may be accepted under Apache-2.0 as described by Section 5 of the license, unless an explicit permitted exception is stated. You must have the right to submit the material.
-
-## Governance / 治理
-
-See `GOVERNANCE.md` for roles, normative-change review and maintainer decision boundaries. Acceptance of a contribution does not automatically expand normative/conformance/certification status.
+English contributors are welcome. English documentation remains supported, while Chinese is the primary onboarding path for the current China-first phase.

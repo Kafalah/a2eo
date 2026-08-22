@@ -23,7 +23,7 @@ def wait(url,timeout=8):
 def main():
     pa,pb,pl,pp,pg=[port() for _ in range(5)]; procs=[]
     td=tempfile.TemporaryDirectory(prefix="a2eo-v010-");db=str(Path(td.name)/"preview.db")
-    env=os.environ.copy();env.update({"PYTHONPATH":str(ROOT),"A2EO_API_KEY":"dev-secret-change-me","A2EO_DEFAULT_TENANT":"demo-tenant","A2EO_ADMIN_API_KEY":"dev-admin-change-me","A2EO_TENANT_POLICIES":"{\"demo-tenant\":{\"auto_approval_limit\":5000}}","A2EO_DB_PATH":db,
+    env=os.environ.copy();env.update({"PYTHONPATH":str(ROOT)+os.pathsep+str(ROOT / "src"),"A2EO_API_KEY":"dev-secret-change-me","A2EO_DEFAULT_TENANT":"demo-tenant","A2EO_ADMIN_API_KEY":"dev-admin-change-me","A2EO_TENANT_POLICIES":"{\"demo-tenant\":{\"auto_approval_limit\":5000}}","A2EO_DB_PATH":db,
         "SUPPLIER_A_URL":f"http://127.0.0.1:{pa}/messages","SUPPLIER_B_URL":f"http://127.0.0.1:{pb}/messages",
         "LOGISTICS_URL":f"http://127.0.0.1:{pl}/messages","POLICY_URL":f"http://127.0.0.1:{pp}/messages","A2EO_POLL_INTERVAL":"0.05"})
     def sp(cmd,cwd=ROOT):

@@ -15,7 +15,7 @@ from hosted.views import public_task
 
 MCP_VERSION = "2026-07-28"
 SERVER_NAME = "a2eo-mcp-binding"
-SERVER_VERSION = "0.4.4a0"
+SERVER_VERSION = "0.4.5a0"
 
 CREATE_TOOL = "a2eo_create_procurement_task"
 GET_TOOL = "a2eo_get_task"

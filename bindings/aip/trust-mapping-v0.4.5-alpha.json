@@ -1,0 +1,37 @@
+{
+  "mapping_version": "0.4.5-alpha",
+  "status": "experimental",
+  "acps_release": "2.1.0",
+  "aip_interaction_spec": "ACPs-spec-AIP-v02.01",
+  "direction": "AIP verified trust context -> A2EO Canonical Operation -> enterprise authority -> Effect evidence",
+  "identity_inputs": [
+    "authenticated_aic",
+    "senderId",
+    "optional A2EO experimental CAI reference URI (a2eo-cai://{AIC}); not ACPs-standardized",
+    "trusted ACS projection from Registry/Discovery",
+    "channel metadata"
+  ],
+  "enterprise_authority_inputs": [
+    "Canonical Operation task_id/tenant_id/action/resource_id",
+    "Canonical Operation exact connector payload",
+    "Canonical Operation finite non-negative amount and 3-letter currency when applicable",
+    "server-side delegation_ref whose tenant must equal the Canonical Operation tenant"
+  ],
+  "effect_evidence": [
+    "principal",
+    "delegation issuer/reference/tenant",
+    "Canonical Operation + operation hash",
+    "authorization decision bound to the same operation hash",
+    "evidence hash"
+  ],
+  "invariants": [
+    "Task tenant == Authority/Canonical Operation tenant == Delegation tenant",
+    "Authorization and the exact Connector payload are bound by one Canonical Operation hash",
+    "ACS skills remain advisory and never become enterprise authority",
+    "denied authorization never reserves the external mutation Effect",
+    "same effect_key cannot be replayed under a different execution authority context",
+    "authority-bound effect cannot be replayed with execution_context=None",
+    "amounts must be finite and non-negative; payload money fields must match authorization money fields",
+    "credential material is excluded from Effect/Audit evidence"
+  ]
+}

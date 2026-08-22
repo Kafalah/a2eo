@@ -1,5 +1,11 @@
-# A2EO v0.4.4 Quickstart
+# Quickstart
 
-Install from source, run `a2eo happy`, then run the three independent gates. The v0.4.4 target is 85 Core + 72 Enterprise Interop + 34 Integration = 191 tests.
+For v0.4.5-alpha, Chinese onboarding is the primary path. The shortest local verification is:
 
-AIP identity verification remains upstream. Construct `AIPTrustContext` only from already-verified transport/identity evidence, then let A2EO bind that subject to server-side Delegation, stable Effects and enterprise audit.
+```bash
+python -m pip install -e .
+a2eo doctor
+a2eo cn-quickstart
+```
+
+The release target is 88 Core + 87 Enterprise Interop + 34 Integration = 209 tests. Run all gates with `python scripts/run_release_gate.py`.

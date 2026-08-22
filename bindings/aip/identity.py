@@ -20,7 +20,7 @@ class AIPIdentityContext:
 
     ``authenticated_aic`` must already be the output of a trusted AIP identity
     verification boundary.  New code SHOULD use :class:`AIPTrustContext` so the
-    authentication method, CAI URI, ACS provenance and AIP channel can be carried
+    authentication method, optional A2EO experimental CAI reference URI, ACS provenance and AIP channel can be carried
     into audit and execution policy.
     """
 

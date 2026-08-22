@@ -37,7 +37,7 @@ def context(**overrides) -> AIPTrustContext:
         "message_sender_id": AIC,
         "identity_verified": True,
         "authentication_method": "CAI/mTLS",
-        "cai_uri": f"acps://{AIC}",
+        "cai_uri": f"a2eo-cai://{AIC}",
         "transport_security": "TLS1.3+mTLS",
         "acs": TrustedACS.from_document(acs_doc(), source="registry"),
     }
@@ -81,7 +81,7 @@ class AIPTrustContextV044Tests(unittest.TestCase):
 
     def test_cai_uri_is_bound_to_authenticated_aic(self):
         with self.assertRaises(AIPTrustBindingError):
-            context(cai_uri=f"acps://{OTHER_AIC}").validate()
+            context(cai_uri=f"a2eo-cai://{OTHER_AIC}").validate()
 
     def test_registry_acs_is_bound_and_inactive_acs_fails_closed(self):
         context(acs=TrustedACS.from_document(acs_doc(), source="discovery")).validate()

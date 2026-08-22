@@ -23,7 +23,7 @@ def send(url: str, msg: dict[str, Any], timeout: float, audit: AuditJournal, pha
 
 
 def main() -> int:
-    p=argparse.ArgumentParser(description="A2EO v0.4.4-alpha Factory Coordinator / 工厂采购协调Agent")
+    p=argparse.ArgumentParser(description="A2EO v0.4.5-alpha Factory Coordinator / 工厂采购协调Agent")
     p.add_argument("--supplier",action="append",required=True,help="id=url, repeatable / 可重复")
     p.add_argument("--logistics-url",required=True); p.add_argument("--policy-url",required=True)
     p.add_argument("--part",default="6205-2RS"); p.add_argument("--quantity",type=int,default=2); p.add_argument("--deadline-hours",type=float,default=8)
@@ -75,7 +75,7 @@ def main() -> int:
     audit.record("workflow.finish",trace_id=trace,detail={"overall_decision":overall,"selected_supplier":selected and selected["supplier_id"]})
     if a.json: print(json.dumps(report,ensure_ascii=False,indent=2))
     else:
-        print("="*76); print("A2EO v0.4.4-alpha Multi-Agent Result / 多Agent协同结果"); print("="*76)
+        print("="*76); print("A2EO v0.4.5-alpha Multi-Agent Result / 多Agent协同结果"); print("="*76)
         for c in sorted(candidates,key=lambda x:x["supplier_id"]):
             calc=c["policy"]["calculated"]; print(f"{c['supplier_id']}: goods={c['quote']['goods_cost']} + freight={c['transport']['transport_cost']} = {calc['total_cost']} CNY; ETA={calc['eta_hours']}h; {c['policy']['decision']}")
         for f in failures: print(f"{f['supplier_id']}: FAILED at {f['stage']} / 在{f['stage']}阶段失败")

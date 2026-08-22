@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
 
 app=FastAPI(
     title="A2EO Core Reliability & Binding Alpha / A2EO 核心可靠性与绑定 Alpha",
-    version="0.4.4a0",
+    version="0.4.5a0",
     description="Reliability-hardened experimental control plane with A2A and MCP bindings. Not production software / 加入可靠性与 A2A、MCP 绑定的实验控制面，非生产软件。",
     lifespan=lifespan,
     openapi_tags=[
@@ -65,13 +65,13 @@ async def request_context(request: Request, call_next):
     request_id=request.headers.get("X-Request-Id") or f"req-{uuid.uuid4().hex[:12]}"
     response=await call_next(request)
     response.headers["X-Request-Id"]=request_id
-    response.headers["X-A2EO-Version"]="0.4.4a0"
+    response.headers["X-A2EO-Version"]="0.4.5a0"
     response.headers["X-Content-Type-Options"]="nosniff"
     response.headers["Cache-Control"]="no-store"
     return response
 
 @app.get("/healthz",tags=["system"])
-def health(): return {"status":"ok","version":"0.4.4a0"}
+def health(): return {"status":"ok","version":"0.4.5a0"}
 
 @app.get("/readyz",tags=["system"])
 def ready():
@@ -81,7 +81,7 @@ def ready():
 @app.get("/v1/info",tags=["system"])
 def info(tenant: str = Depends(require_auth)):
     insecure = settings.api_key == "dev-secret-change-me" or settings.admin_api_key == "dev-admin-change-me"
-    return {"service":"a2eo-core-reliability-binding-alpha","version":"0.4.4a0","profile_version":"0.2.0-alpha","tenant_id":tenant,
+    return {"service":"a2eo-core-reliability-binding-alpha","version":"0.4.5a0","profile_version":"0.2.0-alpha","tenant_id":tenant,
             "security_warning":"default development credentials are active" if insecure else None,
             "warning":"Experimental only / 仅用于实验，不执行真实采购或付款"}
 

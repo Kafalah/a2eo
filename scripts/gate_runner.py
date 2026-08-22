@@ -15,8 +15,10 @@ from pathlib import Path
 from typing import BinaryIO
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+SRC = ROOT / "src"
+for candidate in (str(ROOT), str(SRC)):
+    if candidate not in sys.path:
+        sys.path.insert(0, candidate)
 
 
 def suite_count(name: str) -> int:
@@ -105,7 +107,7 @@ def _print_temp_output(output: BinaryIO) -> None:
 
 def run_gate(*, label: str, suites: Sequence[str], expected_total: int, suite_timeout: float) -> int:
     env = dict(os.environ)
-    env["PYTHONPATH"] = env.get("PYTHONPATH") or "."
+    env["PYTHONPATH"] = os.pathsep.join([str(ROOT), str(SRC), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
     total = 0
     for suite in suites:
         count = suite_count(suite)
@@ -154,7 +156,7 @@ def run_gate_parallel(
     orphan detection/cleanup.
     """
     env = dict(os.environ)
-    env["PYTHONPATH"] = env.get("PYTHONPATH") or "."
+    env["PYTHONPATH"] = os.pathsep.join([str(ROOT), str(SRC), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
     running: list[_RunningSuite] = []
     total = 0
     try:

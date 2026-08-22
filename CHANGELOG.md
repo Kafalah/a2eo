@@ -1,10 +1,21 @@
 # Changelog
 
+## v0.4.5-alpha
+
+- Establish a complete Chinese-first documentation path under `docs/zh-CN/` (00–13).
+- Add `a2eo doctor` and zero-external-dependency `a2eo cn-quickstart`.
+- Add AIP Trust Context v2: verified AIP identity -> server-side delegation -> concrete authorization -> durable Effect evidence.
+- Persist `execution_context` and context hash with Effect reservations.
+- Fail closed when the same effect key is replayed under a different authority context.
+- Keep MCP/A2A as compatibility bindings and retain the ERPNext real-system reference.
+- Add cross-platform Python release gate.
+- Verification target: 88 Core + 87 Enterprise Interop + 34 Integration = 209 tests.
+
 ## v0.4.4-alpha
 
 ### Added
 - China-first documentation with English companion entry points.
-- ACPs v2.1.0 AIP Trust Context projection (AIC/senderId, CAI URI, trusted ACS provenance, channel audit metadata).
+- ACPs v2.1.0 AIP Trust Context projection (AIC/senderId, A2EO experimental CAI reference URI (not an ACPs-standardized URI), trusted ACS provenance, channel audit metadata).
 - Real ERPNext Purchase Order reference Connector and response-loss reconciliation demo.
 - 21 new Enterprise Interop tests covering AIP trust and ERPNext failure semantics.
 

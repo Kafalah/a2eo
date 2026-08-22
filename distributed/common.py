@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import Any
 
 
-IMPLEMENTATION_VERSION = "0.4.4a0"
-DEMO_ENVELOPE_VERSION = "0.4.4-alpha"
+IMPLEMENTATION_VERSION = "0.4.5a0"
+DEMO_ENVELOPE_VERSION = "0.4.5-alpha"
 
 
 def iso_now() -> str:

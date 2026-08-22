@@ -2,7 +2,7 @@
 
 1. A2EO MUST NOT accept an unverified AIP identity as an enterprise principal.
 2. AIP wire `senderId` MUST equal the authenticated AIC exactly.
-3. If a CAI URI is supplied, it MUST bind to the same AIC.
+3. If the optional A2EO experimental CAI reference URI is supplied, it MUST bind to the same AIC; ACPs does not define this URI scheme.
 4. Trusted ACS identity projection MUST originate from Registry / Discovery, be active, and match the authenticated AIC.
 5. Direct well-known ACS retrieval MUST NOT be promoted to trusted identity metadata by default.
 6. ACS skills/capabilities MUST NOT grant A2EO enterprise authority.

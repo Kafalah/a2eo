@@ -10,6 +10,7 @@ from connectors.capabilities import ConnectorCapabilities
 from connectors.contracts import ConnectorOutcome, ConnectorResult
 from connectors.spi import ConnectorContractError
 from hosted.store import Store
+from governance.operation import CanonicalOperation
 from reliability.delegated_execution import create_purchase_order_with_delegation
 from reliability.effects import AmbiguousSideEffect
 
@@ -57,7 +58,11 @@ class ConnectorReplayRegressionV04Tests(unittest.IsolatedAsyncioTestCase):
         c = UnsafeProcurementConnector()
         resource = "plant-a/PO/001"
         effect_key = f'{self.task["task_id"]}:purchase_order.create:{resource}'
-        self.store.reserve_effect(self.task["task_id"], effect_key, "purchase_order.create", {"part": "6205", "qty": 1})
+        operation = CanonicalOperation.build(
+            self.store, task_id=self.task["task_id"], tenant_id="tenant-a", action="purchase_order.create",
+            resource_id=resource, amount=100, currency="CNY", payload={"part": "6205", "qty": 1},
+        )
+        self.store.reserve_effect(self.task["task_id"], effect_key, "purchase_order.create", operation.document())
         with self.assertRaises(AmbiguousSideEffect):
             await create_purchase_order_with_delegation(**self.kwargs(c, resource))
         self.assertEqual(c.calls, 0)

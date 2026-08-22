@@ -1,7 +1,7 @@
 # A2EO Project Structure / 项目结构
 
-**Publication structure baseline: v0.4.4-alpha**  
-**公开发布结构基线：v0.4.4-alpha**
+**Publication structure baseline: v0.4.5-alpha**  
+**公开发布结构基线：v0.4.5-alpha**
 
 > This is the current release-ready repository layout, not a promise that the layout will never change. Structural changes must remain versioned, reviewable, and reflected in this document.  
 > 这是当前面向开源发布整理后的结构基线，并不意味着后续目录永远不再调整。后续结构变化必须版本化、可审查，并同步更新本文档。
@@ -36,7 +36,7 @@ FastAPI, SQLite, HTTP, Docker, vendor SDKs and vendor-specific APIs belong to im
 ## 2. Repository map / 仓库地图
 
 ```text
-a2eo-v0.4.4-alpha/
+a2eo-v0.4.5-alpha/
 ├── LICENSE                         # Apache License 2.0 authoritative text
 ├── NOTICE                          # copyright / attribution notice
 ├── COPYRIGHT                       # concise copyright declaration

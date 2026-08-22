@@ -1,15 +1,7 @@
-# A2A Binding Alpha / A2A 绑定 Alpha
+# A2A Binding — v0.4.5-alpha
 
-`adapter.py` maps the A2EO Core procurement task to A2A v1 HTTP+JSON concepts:
+A2A 在 A2EO 中是**兼容 Binding**。A2A 负责 Agent 之间的协作和任务关系；A2EO 负责协作最终触发真实 ERP/MES/WMS/TMS 副作用时的稳定 Effect、异常恢复、补偿与审计。
 
-- Agent Card: `/.well-known/agent-card.json`
-- SendMessage-like endpoint: `POST /a2a/v1/message:send`
-- GetTask: `GET /a2a/v1/tasks/{task_id}`
-- ListTasks: `GET /a2a/v1/tasks`
-- CancelTask: `POST /a2a/v1/tasks/{task_id}:cancel`
-- A2EO extension URI: `urn:a2eo:profile:industrial-procurement-logistics:v0.2`
-- Structured result → A2A Artifact
+v0.4.5 不横向扩张 A2A Security，只保持现有兼容行为和回归测试。
 
-**Status:** executable interoperability alpha, **not an A2A conformance certification**. Streaming, task subscription and push-notification operations are not implemented in this alpha and the Agent Card advertises those capabilities as false.
-
-Core procurement/business semantics stay in A2EO; A2A supplies agent-to-agent interaction/task semantics.
+中文说明：[`../../docs/zh-CN/08-A2A集成.md`](../../docs/zh-CN/08-A2A集成.md)

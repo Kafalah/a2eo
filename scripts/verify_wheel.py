@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-EXPECTED_VERSION = "0.4.4a0"
+EXPECTED_VERSION = "0.4.5a0"
 EXPECTED_NAME = "a2eo"
 
 
@@ -52,6 +52,8 @@ def main() -> int:
         for prefix in required_packages:
             if not any(n.startswith(prefix) for n in names):
                 raise SystemExit(f"wheel missing expected package prefix {prefix}")
+        if "governance/operation.py" not in names:
+            raise SystemExit("wheel missing governance/operation.py CanonicalOperation implementation")
         source_schema_count = len(list((ROOT / "schemas").glob("*.schema.json")))
         wheel_schema_count = len([n for n in names if n.startswith("a2eo/schemas/") and n.endswith(".schema.json")])
         if wheel_schema_count != source_schema_count:
