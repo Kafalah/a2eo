@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "a2eo"
-version = "0.4.5a0"
+version = "0.4.6a0"
 description = "A2EO: trusted execution and interoperability between agents and enterprise operations"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -28,22 +28,12 @@ dependencies = [
   "pydantic>=2.13,<3"
 ]
 
-[project.scripts]
-a2eo = "a2eo.cli:main"
-
-[project.urls]
-Homepage = "https://github.com/Kafalah/a2eo"
-Repository = "https://github.com/Kafalah/a2eo"
-Documentation = "https://github.com/Kafalah/a2eo/tree/main/docs"
-Issues = "https://github.com/Kafalah/a2eo/issues"
-Changelog = "https://github.com/Kafalah/a2eo/blob/main/CHANGELOG.md"
-
 [tool.setuptools]
-packages = ["hosted", "bindings", "bindings.a2a", "bindings.mcp", "bindings.aip", "reliability", "governance", "connectors", "external_sandbox", "a2eo", "a2eo.schemas"]
+packages = ["hosted", "bindings", "bindings.a2a", "bindings.mcp", "bindings.aip", "reliability", "governance", "connectors", "a2eo", "a2eo.conformance", "a2eo.schemas"]
 package-dir = {hosted = "hosted", bindings = "bindings", reliability = "reliability", a2eo = "src/a2eo", "a2eo.schemas" = "schemas"}
 
 [tool.setuptools.package-data]
 "a2eo.schemas" = ["*.json"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", "src"]

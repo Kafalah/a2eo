@@ -1,34 +1,40 @@
-# Security Model v0.0.1
+# 安全模型
 
-## Threats covered in the experiment
+本文件说明 A2EO 参考实现关注的主要威胁和控制边界。
 
-- unregistered Agent submits a quote
-- Agent lacks required capability
-- expired quote reused after approval delay
-- duplicate PO command caused by retry
-- supplier rejects PO after buyer decision
-- transport cannot meet deadline
-- human approval is bypassed
-- partial delivery is incorrectly treated as complete
-- audit record is modified after execution
+## 主要威胁
 
-## Current controls
+A2EO 重点考虑以下问题：
 
-- in-memory identity registry
-- capability checks
-- explicit policy decision object
-- idempotency store
-- quote validity timestamps
-- deadline validation
-- human-approval gate
-- hash-chained audit records
+-   未经授权的 Agent 发起企业写操作。
+-   Agent 使用过期、撤销或不属于当前租户的委托。
+-   请求中的业务参数与实际提交给企业系统的参数不一致。
+-   网络重试导致采购单、运输任务或其他业务对象重复创建。
+-   外部系统已经提交操作，但本地因为超时而错误地认为失败。
+-   Worker 失去任务所有权后仍写入迟到结果。
+-   人工审批被绕过，或审批后业务条件已经变化。
+-   补偿操作结果不确定，却被当作已经撤销成功。
+-   审计记录缺少关键执行上下文。
 
-## Explicitly out of scope
+## 主要控制
 
-- real OAuth/OIDC credentials
-- cryptographic organization certificates
-- payment
-- invoice matching
-- PLC/robot/physical device control
-- hazardous material regulation
-- production-grade key management
+参考实现提供以下控制机制：
+
+-   租户与可信身份绑定。
+-   服务端委托解析和权限检查。
+-   Canonical Operation 绑定授权内容与实际 payload。
+-   稳定 Effect key。
+-   外部调用前的 Effect reservation。
+-   请求冲突检测。
+-   Connector operation 级能力声明。
+-   对账、补偿和人工处置。
+-   lease 与 fencing。
+-   有序执行证据和 hash chain。
+
+## 不在本项目中实现的安全基础设施
+
+A2EO
+不提供完整的企业身份平台、证书机构、生产密钥管理、网络边界防护或高可用基础设施。
+
+这些能力应由部署环境提供，并通过可信接口向 A2EO
+提供身份、租户、权限和凭据。

@@ -1,90 +1,74 @@
-# 06｜AIP 集成：Trust Context v2
+# AIP 集成
 
-## 版本说明
+AIP Binding 用于把经过可信边界确认的 AIP 身份和交互对象映射到 A2EO。
 
-A2EO v0.4.5 的 ACPs 生态映射基线为 **ACPs community v2.1.0**；AIP 交互 wire 映射仍明确锁定 `ACPs-spec-AIP-v02.01` 已验证子集。这两个版本号分开记录，避免把社区发行版与线协议版本混为一谈。
+A2EO 不签发 AIC 或 CAI，也不替代 AIP Registry、Discovery
+或认证基础设施。
 
-官方项目：`https://github.com/AIP-PUB/ACPs-community`
+## 身份进入 A2EO
 
-## A2EO 消费什么
+A2EO 接收上游已经认证的 AIC。
 
-`AIPTrustContext` 接收已经由上游可信边界验证完成的结果：
+AIP 消息中的 `senderId` 必须与这个已认证 AIC 一致。
 
-- authenticated AIC；
-- wire `senderId`；
-- identity_verified；
-- authentication method；
-- 可选 **A2EO 实验性 CAI reference URI**（`a2eo-cai://{AIC}`，不是 ACPs 官方 URI scheme）；
-- channel（direct-rpc / group / hybrid / mq-inbox）；
-- Registry/Discovery 来源的可信 ACS 投影。
+如果两者不一致，应在企业委托检查之前拒绝请求。
 
-A2EO **不负责**签发 AIC/CAI、不运行 CA、不重新实现 Registry。
+通过身份验证后，AIC 可以映射为 A2EO
+Principal，但仍然没有自动获得企业写操作权限。
 
-## v0.4.5 的关键升级
+## ACS 与企业权限
 
-0.4.4 主要证明“可信 AIP 身份可映射为 A2EO Principal”。0.4.5 进一步引入 `AIPEnterpriseAuthorityContext`：
+ACS 中的 skills 或 capability 用于描述 Agent 能力。
 
-```text
-AIP Trust Context
-        ↓
-A2EO Principal
-        ↓
-Canonical Operation
-(task / tenant / action / resource / money / exact payload)
-        ↓
-server-side delegation_ref
-        ↓
-Authorization Decision on the same operation hash
-        ↓
-Effect request + execution_context
-        ↓
-Audit / Evidence
+这些信息不能直接成为创建采购单、修改库存等企业权限。
+
+企业权限必须由 A2EO 侧可信的委托或策略决定。
+
+## Canonical Operation
+
+AIP 请求进入企业执行流程时，需要形成 Canonical Operation。
+
+它包含：
+
+``` text
+task
+tenant
+action
+resource
+amount
+currency
+connector payload
 ```
 
-`bind_aip_enterprise_authority()` 会产生一次具体授权上下文。ACS skill 不参与授权放行。
+授权检查和真实 Connector 调用必须使用同一个 Canonical Operation。
 
-## 最小代码
+## 委托
 
-```python
-from bindings.aip import AIPTrustContext, bind_aip_enterprise_authority
-from governance.operation import CanonicalOperation
+请求可以携带 `delegation_ref`。
 
-trust = AIPTrustContext(
-    authenticated_aic=AIC,
-    message_sender_id=AIC,
-    identity_verified=True,
-    authentication_method="CAI/mTLS",
-    # A2EO 自己的实验引用，不是 ACPs 官方 CAI URI：
-    cai_uri=f"a2eo-cai://{AIC}",
-)
+A2EO 使用该引用从可信服务端状态解析 Delegation Grant，并检查
+Agent、租户、操作、资源、金额、币种、有效期和撤销状态。
 
-operation = CanonicalOperation.build(
-    store,
-    task_id=task_id,
-    tenant_id="factory-cn",
-    action="purchase_order.create",
-    resource_id="cn/factory-a/PO/001",
-    amount="5000.00",
-    currency="CNY",
-    payload=erpnext_purchase_order_payload,
-)
+Agent 自己构造的 Grant 不能作为权限来源。
 
-authority = bind_aip_enterprise_authority(
-    store, delegation_ref="grant-001", trust_context=trust, operation=operation,
-)
-print(authority.evidence())
-```
+## Effect 绑定
 
-真实执行可使用 `create_purchase_order_with_aip_trust()`，它会把清洗后的 Evidence 固定在 Effect Reservation 中。
+通过授权后，经过清洗的身份和授权信息可以写入 Effect execution context。
 
+同一个 effect key 不能在不同请求或不同授权上下文之间复用。
 
-## Canonical Operation 安全边界
+## Direct RPC 子集
 
-0.4.5 最终修订后，授权参数与真实 Connector payload 不再是两套独立输入。`CanonicalOperation` 同时封装 Task、tenant、action、resource、金额/币种与 **真正发送给 ERP/MES/WMS 的 payload**，并生成一个稳定 `operation_hash`。授权 Evidence 与 Effect request 必须指向同一个 hash。
+当前源码实现 AIP direct RPC 所需的一组对象，包括
+Message、TaskCommand、TaskResult、TaskStatus、Product、DataItem 和
+JSON-RPC `rpc`。
 
-同时强制：
+该实现只声明源码和测试覆盖的范围，不代表完整 AIP 协议实现。
 
-- `Task tenant == Authority tenant == Delegation tenant`；
-- 金额必须 finite 且非负；金额存在时币种必须为三字母代码；
-- payload 顶层若带 `amount/currency`，必须与授权金额/币种一致；
-- 已绑定 authority context 的 Effect 不能通过 `execution_context=None` 降级重放。
+## CAI 引用
+
+源码中的 `a2eo-cai://...` 是 A2EO 自己的实验性引用格式。
+
+它不是 AIP 或 ACPs 标准定义的 CAI URI scheme。
+
+实现和文档中应保持这个边界。

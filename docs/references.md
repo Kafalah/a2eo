@@ -1,14 +1,40 @@
-# Official References Used / 本版本使用的官方参考
+# 外部参考
 
-Verified on 2026-08-15.
+A2EO 的 AIP、MCP 和 A2A Binding 需要参考对应协议的公开规范。
 
-1. OpenAtom Foundation — **基于《人工智能 智能体互联》国标的AIP开源项目在AtomGit正式开源** (2026-07-07). Confirms GB/Z 185—2026 scope, AIP v2.1.0 reference implementation, and focus areas including overall framework, identity, discovery, interaction and tool invocation.
-2. AtomGit `AIP-PUB/ACPs-community` — official project overview and v2.1.0 history. Confirms the seven GB/Z 185 parts and ACPs repository/module evolution.
-3. AIP Community — **智能体互联系列国标草案的理解（6）：智能体交互**. Describes point-to-point, group and hybrid interaction modes and the data/message/task/session content elements.
-4. Agent2Agent Protocol official documentation — current v1 task/agent-card concepts used by the experimental A2A adapter.
-5. Model Context Protocol official specification — 2026-07-28 release used by the experimental MCP tool-binding subset.
+本文件只记录用于理解和实现 Binding
+的外部来源。外部协议的具体版本应以各自官方发布内容为准。
 
-6. AIP-PUB/ACPs-community `ACPs-spec-AIP-v02.01` — exact Message, TaskCommand, TaskResult, Product/DataItem and direct JSON-RPC `rpc` definitions used by the v0.4 executable subset.
-7. AIP-PUB/ACPs-community `ACPs-spec-AIC-v02.01` and `ACPs-spec-ATR-v02.01` — AIC identity code and CAI-backed trusted-registration concepts used to define the trusted-AIC/delegation boundary.
+## AIP 与 ACPs
 
-The repository distinguishes **exact subset implementation** from **full official wire conformance**. v0.4 implements only the documented direct-RPC subset and retains explicit Not Verified status for the remaining official surface.
+A2EO 的 AIP Binding 参考 AIP/ACPs
+社区公开的身份、交互和可信注册相关规范。
+
+当前源码中的 direct RPC 映射使用 `ACPs-spec-AIP-v02.01` 所定义的
+Message、TaskCommand、TaskResult、Product、DataItem 和 JSON-RPC `rpc`
+结构。
+
+身份边界参考 AIC 和可信注册相关定义。
+
+A2EO 只实现源码中明确覆盖的子集，不把该 Binding 描述为完整 AIP
+一致性实现。
+
+## MCP
+
+MCP Binding 参考 Model Context Protocol 的工具调用和协议对象。
+
+A2EO 不重新定义 MCP，也不把 MCP 工具能力直接解释为企业权限。
+
+## A2A
+
+A2A Binding 参考 Agent2Agent Protocol 的任务和消息模型。
+
+A2EO 只负责把需要改变企业状态的部分映射到自己的执行流程。
+
+## 使用原则
+
+外部协议负责各自的消息、身份、工具或任务语义。
+
+A2EO
+只消费经过可信边界确认的信息，并继续执行企业侧的委托、授权、Effect、Connector
+和恢复规则。

@@ -1,7 +1,0 @@
-# Copyright 2026 Kafalah
-# SPDX-License-Identifier: Apache-2.0
--r requirements.txt
-build>=1,<2
-setuptools>=77
-wheel>=0.44
-PyYAML>=6,<7

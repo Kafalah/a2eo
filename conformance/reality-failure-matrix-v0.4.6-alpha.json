@@ -1,0 +1,145 @@
+{
+  "version": "0.4.6-alpha",
+  "vectors": [
+    {
+      "vector_id": "CF-001",
+      "failure": "normal success",
+      "expected_behavior": "CONFIRM",
+      "required_capability": null,
+      "rationale": "A confirmed remote mutation may close the Effect."
+    },
+    {
+      "vector_id": "CF-002",
+      "failure": "timeout before commit",
+      "expected_behavior": "RECONCILE",
+      "required_capability": null,
+      "rationale": "Transport timeout alone is not proof that no business effect occurred."
+    },
+    {
+      "vector_id": "CF-003",
+      "failure": "timeout after commit",
+      "expected_behavior": "RECONCILE",
+      "required_capability": null,
+      "rationale": "A commit may have happened before transport failure."
+    },
+    {
+      "vector_id": "CF-004",
+      "failure": "response lost after commit",
+      "expected_behavior": "RECONCILE",
+      "required_capability": null,
+      "rationale": "Lost success responses must become UNKNOWN until reconciled."
+    },
+    {
+      "vector_id": "CF-005",
+      "failure": "lookup found",
+      "expected_behavior": "CONFIRM",
+      "required_capability": null,
+      "rationale": "A unique matched external object confirms the Effect."
+    },
+    {
+      "vector_id": "CF-006",
+      "failure": "lookup not found non-authoritative",
+      "expected_behavior": "HUMAN_RESOLUTION",
+      "required_capability": null,
+      "rationale": "Weak absence cannot prove the side effect did not happen."
+    },
+    {
+      "vector_id": "CF-007",
+      "failure": "lookup not found authoritative",
+      "expected_behavior": "RETRY_SAME_KEY",
+      "required_capability": "not_found_proves_no_effect",
+      "rationale": "Authoritative absence may unlock same-key recovery."
+    },
+    {
+      "vector_id": "CF-008",
+      "failure": "lookup unknown",
+      "expected_behavior": "REMAIN_UNKNOWN",
+      "required_capability": null,
+      "rationale": "Ambiguous lookup must not be collapsed to failure."
+    },
+    {
+      "vector_id": "CF-009",
+      "failure": "duplicate external objects",
+      "expected_behavior": "HUMAN_RESOLUTION",
+      "required_capability": null,
+      "rationale": "Multiple matches make reconciliation ambiguous."
+    },
+    {
+      "vector_id": "CF-010",
+      "failure": "duplicate invoke",
+      "expected_behavior": "RETRY_SAME_KEY",
+      "required_capability": "supports_stable_idempotency_key",
+      "rationale": "Replay-safe connectors must preserve one business intent."
+    },
+    {
+      "vector_id": "CF-011",
+      "failure": "operation mismatch",
+      "expected_behavior": "DENY",
+      "required_capability": null,
+      "rationale": "The same Effect identity cannot authorize a different canonical operation."
+    },
+    {
+      "vector_id": "CF-012",
+      "failure": "authorization mismatch",
+      "expected_behavior": "DENY",
+      "required_capability": null,
+      "rationale": "Authority binding changes require fail-closed behavior."
+    },
+    {
+      "vector_id": "CF-013",
+      "failure": "tenant mismatch",
+      "expected_behavior": "DENY",
+      "required_capability": null,
+      "rationale": "Task, authority and connector execution tenant must remain consistent."
+    },
+    {
+      "vector_id": "CF-014",
+      "failure": "context downgrade replay",
+      "expected_behavior": "DENY",
+      "required_capability": null,
+      "rationale": "Bound execution context cannot be replayed as None."
+    },
+    {
+      "vector_id": "CF-015",
+      "failure": "external system 5xx",
+      "expected_behavior": "RECONCILE",
+      "required_capability": null,
+      "rationale": "A 5xx after a mutation request does not prove rollback."
+    },
+    {
+      "vector_id": "CF-016",
+      "failure": "network disconnect",
+      "expected_behavior": "RECONCILE",
+      "required_capability": null,
+      "rationale": "Disconnects produce unknown remote outcome."
+    },
+    {
+      "vector_id": "CF-017",
+      "failure": "invalid payload",
+      "expected_behavior": "REJECT",
+      "required_capability": null,
+      "rationale": "Definitive local validation should happen before mutation."
+    },
+    {
+      "vector_id": "CF-018",
+      "failure": "compensation unsupported",
+      "expected_behavior": "HUMAN_RESOLUTION",
+      "required_capability": null,
+      "rationale": "Unsupported business rollback must never be faked."
+    },
+    {
+      "vector_id": "CF-019",
+      "failure": "compensation partial failure",
+      "expected_behavior": "COMPENSATION_UNKNOWN",
+      "required_capability": null,
+      "rationale": "Forward success plus uncertain compensation remains a durable ambiguity."
+    },
+    {
+      "vector_id": "CF-020",
+      "failure": "manual intervention",
+      "expected_behavior": "HUMAN_RESOLUTION",
+      "required_capability": null,
+      "rationale": "Unprovable outcomes require durable operator resolution."
+    }
+  ]
+}

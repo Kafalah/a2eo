@@ -77,7 +77,7 @@ class ERPNextPurchaseOrderConnector(EnterpriseConnectorBase):
             "Authorization": f"token {self.api_key}:{self.api_secret}",
             "Accept": "application/json",
             "Content-Type": "application/json",
-            "User-Agent": "A2EO/0.4.5-alpha ERPNext-Reference-Connector",
+            "User-Agent": "A2EO/0.4.6-alpha ERPNext-Reference-Connector",
         }
 
     async def _request(

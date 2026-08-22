@@ -1,52 +1,109 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:a2eo:schema:v0.4.2:connector-contract",
-  "title": "A2EO Enterprise Connector Contract v0.4.2 / 企业连接器契约",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "contract_version",
-    "connector_id",
-    "system_type",
-    "operations",
-    "operation_contracts"
-  ],
-  "properties": {
-    "contract_version": {
-      "const": "0.4.2"
-    },
-    "connector_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "system_type": {
-      "enum": [
-        "ERP",
-        "WMS",
-        "TMS",
-        "MES",
-        "OTHER"
-      ]
-    },
-    "operations": {
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "minLength": 1
+  "$id": "urn:a2eo:schema:v0.4.6:connector-contract",
+  "title": "A2EO Enterprise Connector Contract v2 / 企业连接器契约 v0.4.6",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "connector_id",
+        "system_type",
+        "operations",
+        "operation_contracts"
+      ],
+      "properties": {
+        "connector_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_type": {
+          "enum": [
+            "ERP",
+            "WMS",
+            "TMS",
+            "MES",
+            "OTHER"
+          ]
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "contract_version": {
+          "const": "0.4.2"
+        },
+        "operation_contracts": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/operationSafetyLegacy"
+          }
+        }
       }
     },
-    "operation_contracts": {
+    {
       "type": "object",
-      "minProperties": 1,
-      "additionalProperties": {
-        "$ref": "#/$defs/operationSafety"
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "connector_id",
+        "system_type",
+        "operations",
+        "operation_contracts",
+        "guarantee_profiles"
+      ],
+      "properties": {
+        "connector_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_type": {
+          "enum": [
+            "ERP",
+            "WMS",
+            "TMS",
+            "MES",
+            "OTHER"
+          ]
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "contract_version": {
+          "const": "0.4.6"
+        },
+        "operation_contracts": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/operationSafetyV2"
+          }
+        },
+        "guarantee_profiles": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/guaranteeProfile"
+          }
+        }
       }
     }
-  },
+  ],
   "$defs": {
-    "operationSafety": {
+    "operationSafetyLegacy": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -144,6 +201,196 @@
           }
         }
       ]
+    },
+    "operationSafetyV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supports_stable_idempotency_key",
+        "supports_lookup_by_effect_key",
+        "supports_compensation",
+        "supports_dry_run",
+        "not_found_proves_no_effect",
+        "compensation_supports_stable_idempotency_key",
+        "compensation_supports_lookup_by_effect_key",
+        "compensation_not_found_proves_no_effect",
+        "supports_async_confirmation",
+        "supports_cancellation",
+        "external_reference_stable"
+      ],
+      "properties": {
+        "supports_stable_idempotency_key": {
+          "type": "boolean"
+        },
+        "supports_lookup_by_effect_key": {
+          "type": "boolean"
+        },
+        "supports_compensation": {
+          "type": "boolean"
+        },
+        "supports_dry_run": {
+          "type": "boolean"
+        },
+        "not_found_proves_no_effect": {
+          "type": "boolean"
+        },
+        "compensation_supports_stable_idempotency_key": {
+          "type": "boolean"
+        },
+        "compensation_supports_lookup_by_effect_key": {
+          "type": "boolean"
+        },
+        "compensation_not_found_proves_no_effect": {
+          "type": "boolean"
+        },
+        "supports_async_confirmation": {
+          "type": "boolean"
+        },
+        "supports_cancellation": {
+          "type": "boolean"
+        },
+        "external_reference_stable": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "not_found_proves_no_effect": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "supports_lookup_by_effect_key": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "supports_compensation": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compensation_supports_stable_idempotency_key": {
+                "const": false
+              },
+              "compensation_supports_lookup_by_effect_key": {
+                "const": false
+              },
+              "compensation_not_found_proves_no_effect": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "compensation_not_found_proves_no_effect": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "supports_compensation": {
+                "const": true
+              },
+              "compensation_supports_lookup_by_effect_key": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "guaranteeProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "idempotency",
+        "lookup",
+        "reconciliation",
+        "authoritative_not_found",
+        "confirmation",
+        "compensation",
+        "cancellation",
+        "external_reference",
+        "human_resolution",
+        "conformance_level"
+      ],
+      "properties": {
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "idempotency": {
+          "enum": [
+            "NONE",
+            "STABLE_EFFECT_KEY"
+          ]
+        },
+        "lookup": {
+          "enum": [
+            "NONE",
+            "EFFECT_KEY"
+          ]
+        },
+        "reconciliation": {
+          "enum": [
+            "MANUAL_ONLY",
+            "AUTOMATIC_OR_MANUAL"
+          ]
+        },
+        "authoritative_not_found": {
+          "type": "boolean"
+        },
+        "confirmation": {
+          "enum": [
+            "SYNCHRONOUS",
+            "ASYNCHRONOUS"
+          ]
+        },
+        "compensation": {
+          "enum": [
+            "UNSUPPORTED",
+            "SYNCHRONOUS"
+          ]
+        },
+        "cancellation": {
+          "enum": [
+            "UNSUPPORTED",
+            "SUPPORTED"
+          ]
+        },
+        "external_reference": {
+          "enum": [
+            "STABLE",
+            "BEST_EFFORT"
+          ]
+        },
+        "human_resolution": {
+          "const": "A2EO_RUNTIME"
+        },
+        "conformance_level": {
+          "enum": [
+            "L0_MANUAL",
+            "L1_RECONCILABLE",
+            "L2_REPLAY_SAFE",
+            "L3_RECOVERABLE"
+          ]
+        }
+      }
     }
   }
 }

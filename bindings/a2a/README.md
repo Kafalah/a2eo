@@ -1,7 +1,10 @@
-# A2A Binding — v0.4.5-alpha
+# A2A Binding
 
-A2A 在 A2EO 中是**兼容 Binding**。A2A 负责 Agent 之间的协作和任务关系；A2EO 负责协作最终触发真实 ERP/MES/WMS/TMS 副作用时的稳定 Effect、异常恢复、补偿与审计。
+A2A Binding 将 A2A 任务和消息映射到 A2EO。
 
-v0.4.5 不横向扩张 A2A Security，只保持现有兼容行为和回归测试。
+A2A 负责 Agent 之间的协作。A2EO 负责协作最终触发的企业写操作。
 
-中文说明：[`../../docs/zh-CN/08-A2A集成.md`](../../docs/zh-CN/08-A2A集成.md)
+A2A task state 与 A2EO Effect state
+分开处理。任务取消不能自动证明外部写操作已经撤销。
+
+完整说明见 `docs/zh-CN/08-A2A集成.md`。

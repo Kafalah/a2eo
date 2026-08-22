@@ -1,66 +1,68 @@
-# A2EO Positioning / 项目定位
+# A2EO 的职责范围
 
-**A2EO — Agent-to-Enterprise Operations**
+A2EO 用于处理 AI Agent
+对真实企业系统执行写操作时的授权、重复执行、结果确认和恢复问题。
 
-> **A2EO does not replace AIP, A2A, MCP or future Agent interaction protocols.**  
-> **A2EO 不替代 AIP、A2A、MCP 或未来的 Agent 交互协议。**
+它位于 Agent 协议与 ERP、MES、WMS、TMS 等企业系统之间。
 
-A2EO v0.4.5 uses a **China-first, Global-compatible** ecosystem strategy:
-
-- **AIP** — primary China-facing binding; consume verified AIC/CAI/ACS trust context and AIP interaction identity;
-- **A2A** — compatible Agent-to-Agent collaboration binding;
-- **MCP** — compatible Tool / Resource binding;
-- **A2EO Core** — protocol-neutral enterprise side-effect execution semantics;
-- **Connector** — concrete ERP/MES/WMS/TMS behavior and external-truth reconciliation.
-
-## Hard boundary
-
-> **Core defines WHAT. Binding / Connector defines HOW.**
-
-AIP/MCP/A2A may establish identity, discovery, communication, tool access or collaboration. That does not answer what to do when the enterprise side effect has an uncertain outcome.
-
-A2EO owns the following problem space:
-
-- stable Effect identity;
-- reserve-before-invoke semantics;
-- confirmation of real external effects;
-- reconciliation after timeout/crash/response loss;
-- per-operation Connector safety contracts;
-- durable compensation-as-an-Effect;
-- auditable human exceptional resolution;
-- trusted delegation/policy for a concrete enterprise operation.
-
-## AIP boundary in v0.4.5
-
-A2EO consumes AIP trust context; it does not become an AIP CA, identity registry or security replacement.
-
-```text
-AIP: verified AIC / CAI / ACS / interaction context
-                         ↓
-                 AIPTrustContext
-                         ↓
-A2EO: delegation + stable effect + recovery + audit
-                         ↓
-                 Enterprise System
+``` text
+AIP / MCP / A2A / 应用
+          |
+          v
+       A2EO
+          |
+          v
+      Connector
+          |
+          v
+ERP / MES / WMS / TMS
 ```
 
-`ACS.skills` and other capability descriptions are never promoted into enterprise authority. The A2EO runtime must resolve authority from trusted server-side policy/delegation state.
+## A2EO 负责什么
 
-The ACPs ecosystem mapping is pinned to release `2.1.0`; the exact AIP interaction wire subset remains `ACPs-spec-AIP-v02.01` Direct RPC. Trust-context channel metadata for group/hybrid/MQ does not claim complete Group/MQ SDK conformance.
+A2EO 主要处理以下问题：
 
-## Non-goals / 非目标
+-   一次企业操作是否获得授权。
+-   同一业务操作如何获得稳定身份。
+-   外部调用前如何记录执行意图。
+-   超时或断线后如何判断外部操作是否已经发生。
+-   什么条件下可以安全重试。
+-   已完成操作需要撤销时如何执行补偿。
+-   系统无法自动判断时如何进入人工处置。
+-   如何记录可用于审计和故障分析的执行证据。
 
-v0.4.5 does not claim:
+## A2EO 不负责什么
 
-- official AIP / GB/Z 185 certification;
-- production CAI/CA/Registry implementation;
-- production IAM/HA/SLA;
-- generic workflow-engine replacement;
-- certified SAP/用友/金蝶/ERPNext interoperability;
-- direct control of industrial safety systems.
+A2EO 不定义 Agent 如何推理，也不定义通用 Agent 通信协议。
 
-## Short statement
+AIP、MCP 和 A2A 仍按各自协议处理身份、工具调用、消息或任务协作。A2EO
+只在这些交互需要改变真实企业状态时提供执行约束。
 
-**中文：** A2EO 是连接 AIP、MCP、A2A 等 Agent 生态，并保障 Agent 对 ERP、MES、WMS、TMS 等真实企业系统产生副作用时能够可靠确认、恢复、补偿和审计的企业执行层。
+A2EO 也不替代企业 IAM、PKI、密钥管理、数据库高可用、监控或具体 ERP
+的业务规则。
 
-**English:** Connect with AIP / MCP / A2A. Execute enterprise effects safely with A2EO.
+## 与 AIP 的关系
+
+A2EO 可以接收上游已经验证的 AIP 身份信息，并将该身份映射到 A2EO
+的企业委托和授权流程。
+
+AIP
+中的身份或能力描述不能直接成为企业操作权限。是否允许创建采购单、修改库存或提交运输任务，仍由企业侧可信的委托和策略决定。
+
+## 与 MCP 的关系
+
+MCP 可以向 Agent 提供工具。工具调用进入 A2EO
+后，如果会改变企业系统状态，就需要经过 A2EO 的授权、Effect 和 Connector
+执行流程。
+
+## 与 A2A 的关系
+
+A2A 可以承载 Agent 之间的任务和消息协作。协作最终产生企业写操作时，A2EO
+负责该写操作的执行和恢复语义。
+
+## 与 Connector 的关系
+
+Connector 负责把 A2EO 已经确定的企业操作转换成具体系统 API 调用。
+
+Connector 必须如实声明外部系统是否支持稳定幂等、按 Effect
+查询、补偿和其他恢复能力。A2EO 不根据厂商名称推断这些能力。

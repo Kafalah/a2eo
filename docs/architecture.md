@@ -1,92 +1,106 @@
-# A2EO Architecture / 架构说明 — v0.4.5-alpha
+# A2EO 架构
 
-## 1. Architecture in one sentence / 一句话架构
+A2EO 的结构围绕一个问题展开：当 Agent
+需要改变真实企业系统状态时，系统如何确定权限、记录操作、处理不确定结果并恢复。
 
-A2EO separates **enterprise-operation semantics and safety invariants** from protocol bindings and vendor connectors.
+## 分层
 
-> **Core defines WHAT. Binding / Connector defines HOW.**  
-> **Core 定义 WHAT；Binding / Connector 定义 HOW。**
-
-## 2. Layer model / 分层模型
-
-```text
-Agent / application layer
-        |
-        +---- MCP / A2A / AIP / future bindings
-        |
-        v
-+---------------- A2EO Core ----------------+
-| structured enterprise operation semantics |
-| identity/delegation boundary               |
-| authorization + policy + approval          |
-| stable Effect + evidence                    |
-| reconciliation + compensation              |
-| exceptional manual resolution              |
-+--------------------------------------------+
-        |
-        v
-Enterprise Runtime
-        |
-        v
-Connector SPI / SDK
-        |
-   +----+----+----+----+
-   |    |    |    |    |
-  ERP  MES  WMS  TMS  ...
+``` text
+Agent 或应用
+    |
+    v
+AIP / MCP / A2A Binding
+    |
+    v
+A2EO Core
+    |
+    +-- 身份与委托
+    +-- Canonical Operation
+    +-- Effect
+    +-- 对账与补偿
+    +-- 人工处置
+    |
+    v
+Connector
+    |
+    v
+ERP / MES / WMS / TMS
 ```
 
-FastAPI, SQLite, HTTP, Docker and vendor SDKs are implementation/connector concerns. They must not become mandatory Core semantics.
+Binding 处理协议映射。
 
-## 3. Trust and execution chain / 信任与执行链
+Core 处理企业执行规则。
 
-```text
-Natural Language
- -> Structured Intent
- -> Schema Validation
- -> Semantic Validation
- -> Trusted Identity / Delegation
- -> Authorization
- -> Policy
- -> Human Approval if required
- -> Deterministic Executor
- -> Enterprise Connector
- -> Enterprise System
- -> Evidence
-```
+Connector 处理具体外部系统 API。
 
-An LLM may help interpret intent, but it cannot turn its own judgment into execution authority.
+## 执行过程
 
-## 4. External side-effect state / 外部副作用状态
+一次外部写操作通常经过以下过程：
 
-```text
-Stable Effect Key -> RESERVE -> INVOKE -> CONFIRM
-```
+1.  接收结构化请求。
+2.  验证数据格式和业务语义。
+3.  从可信上下文确定调用主体和租户。
+4.  解析委托并检查企业权限。
+5.  生成 Canonical Operation。
+6.  为本次外部写操作建立稳定 Effect。
+7.  调用 Connector。
+8.  根据外部结果确认 Effect，或进入对账。
+9.  必要时执行补偿或人工处置。
+10. 保存执行证据。
 
-`RESERVED` intentionally means **the external outcome may be unknown**. A timeout, response loss or worker crash does not authorize blind replay.
+## Canonical Operation
 
-Recovery must use the current operation's Connector Contract:
+Canonical Operation 将授权对象和实际执行对象放在同一个结构中。
 
-- stable remote idempotency guarantee -> exact-key replay may be safe;
-- reliable lookup -> reconcile first;
-- weak/eventually-consistent NOT_FOUND -> do not infer no effect;
-- insufficient evidence -> fail closed to durable manual resolution.
+它包含任务、租户、操作、资源、金额、币种和 Connector
+payload。这样可以避免系统批准了一组参数，却向企业系统发送另一组参数。
 
-## 5. Compensation / 补偿
+## Effect
 
-Compensation is modeled as another Effect with its own stable key, lookup and idempotency guarantees. It is not assumed to be a database rollback and does not inherit forward-operation safety automatically.
+Effect 是一次外部业务影响的持久化记录。
 
-## 6. Binding boundary / Binding 边界
+A2EO 在外部调用之前建立
+Effect。这样即使进程在调用期间崩溃，恢复流程仍然知道某次写操作已经进入执行窗口。
 
-AIP, A2A and MCP remain peer integration surfaces. A2EO does not claim to supersede them. Bindings translate external protocol objects into or out of A2EO's enterprise-operation model without moving transport-specific details into Core.
+`RESERVED` 表示结果尚未确认。它不能被理解为"外部没有执行"。
 
-## 7. Domain profile boundary / 领域 Profile 边界
+## Connector
 
-Industrial & Logistics is the first domain profile and current reference scenario. It validates emergency spare-part procurement and logistics coordination, but it is not the permanent scope ceiling. New domains should be added only when they produce real semantic requirements rather than cosmetic taxonomy.
+Connector 将 Canonical Operation 映射到具体企业系统。
 
-## 8. Normative vs reference implementation / 规范与参考实现
+每个 Connector operation
+都需要独立声明恢复能力。例如创建采购单可能支持稳定幂等，而取消采购单未必支持。A2EO
+不允许把一个 operation 的保证自动套用到另一个 operation。
 
-- Normative/versioned: `spec/`, `schemas/`, explicitly marked `conformance/` invariants.
-- Reference/test implementation: `connectors/`, `reliability/`, `hosted/`, `distributed/`, `external_sandbox/`.
-- Binding-specific: `bindings/aip/`, `bindings/a2a/`, `bindings/mcp/`.
+## 对账
 
-See `PROJECT_STRUCTURE.md` and `POSITIONING.md` for publication and claim boundaries.
+当外部结果未知时，A2EO 优先通过 Connector 查询外部事实。
+
+查询得到 `FOUND` 时，可以根据证据确认操作。
+
+`NOT_FOUND` 只有在 Connector Contract
+明确说明该结果能够证明操作未发生时，才具有强结论。
+
+查询本身不可靠或出现多个匹配对象时，应保持不确定并进入人工处置。
+
+## 补偿
+
+补偿用于撤销或修正已经完成的业务操作。
+
+补偿本身也是外部写操作，因此需要独立
+Effect。前向操作的幂等能力不能自动继承给补偿操作。
+
+## 并发执行
+
+参考实现使用 lease 和 fencing token 防止失去任务所有权的 Worker
+写入迟到结果。
+
+这属于运行时实现机制。其他实现可以使用不同技术，只要能够保证过期执行者不能覆盖当前状态。
+
+## 一致性验证
+
+`conformance/` 定义协议不变量和 Connector Failure Matrix。
+
+`tests/` 验证参考实现是否保持这些规则。
+
+一致性测试关注正常执行，也关注超时、响应丢失、重复对象、权限冲突和补偿失败等故障窗口。

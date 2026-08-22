@@ -1,135 +1,100 @@
-# A2EO Project Structure / 项目结构
+# 项目结构
 
-**Publication structure baseline: v0.4.5-alpha**  
-**公开发布结构基线：v0.4.5-alpha**
+A2EO
+仓库同时包含协议定义、参考实现、兼容层和一致性测试。目录按职责划分，不按具体产品或部署方式划分。
 
-> This is the current release-ready repository layout, not a promise that the layout will never change. Structural changes must remain versioned, reviewable, and reflected in this document.  
-> 这是当前面向开源发布整理后的结构基线，并不意味着后续目录永远不再调整。后续结构变化必须版本化、可审查，并同步更新本文档。
+## 根目录
 
-## 1. Layering / 分层
+`README.md` 提供项目入口。
 
-A2EO keeps one hard boundary:
+`PROTOCOL.md` 是完整协议定义。
 
-> **Core defines WHAT. Bindings and Connectors define HOW.**  
-> **Core 定义 WHAT；Binding / Connector 定义 HOW。**
+`HANDBOOK.md` 说明文档阅读方式。
 
-```text
-Industrial / Logistics Semantics + Workflow + Safety
-                         │
-                         ▼
-                    A2EO Core
-                         │
-             ┌───────────┼───────────┐
-             ▼           ▼           ▼
-          AIP Binding  A2A Binding  MCP Binding
-             └───────────┼───────────┘
-                         ▼
-               Enterprise Runtime
-                         ▼
-                Connector SPI / SDK
-                         ▼
-                 ERP / MES / WMS / TMS
+`SECURITY.md` 说明安全边界和部署注意事项。
+
+`POSITIONING.md` 说明 A2EO 与 Agent 协议、企业系统之间的职责关系。
+
+`pyproject.toml`、`requirements.txt` 和 `MANIFEST.in` 用于 Python
+包安装和资源打包。
+
+`LICENSE`、`NOTICE` 和 `COPYRIGHT` 保存许可证与版权信息。
+
+## 协议与数据结构
+
+`schemas/` 保存机器可读 Schema，包括消息、委托、Effect、Connector
+Contract 和采购物流参考领域对象。
+
+`conformance/` 保存协议不变量、Connector Failure Matrix
+和当前一致性清单。这些文件用于验证实现是否保持协议语义。
+
+## 核心实现
+
+`governance/` 实现 Canonical Operation、Delegation 和企业授权相关模型。
+
+`reliability/` 实现 Effect、Connector 执行、对账、补偿和人工处置。
+
+`connectors/` 定义 Connector Contract、能力声明、SPI、SDK，并包含
+ERPNext 和 Odoo 参考 Connector。
+
+`hosted/` 保存 Binding
+和可靠执行共同使用的任务、状态、存储和协议模型。该目录不是独立的 Hosted
+产品。
+
+`src/a2eo/` 保存通用协议工具、安全辅助模块和一致性测试工具。
+
+## 协议兼容层
+
+`bindings/aip/` 将 AIP 的可信身份和交互对象映射到 A2EO。
+
+`bindings/mcp/` 将 MCP 工具调用映射到 A2EO 任务和执行流程。
+
+`bindings/a2a/` 将 A2A 任务与消息模型映射到 A2EO。
+
+Binding 只负责协议映射。企业权限、Effect 和 Connector 执行仍由 A2EO Core
+处理。
+
+## 测试
+
+`tests/` 验证 Core、Binding、Connector、可靠执行和一致性规则。
+
+测试不仅覆盖正常成功路径，也覆盖超时、响应丢失、重复对象、权限冲突、对账失败和补偿不确定等情况。
+
+## 文档
+
+`docs/zh-CN/` 是主要中文手册。
+
+`docs/architecture.md` 说明系统结构。
+
+`docs/security-model.md` 说明威胁和控制边界。
+
+`docs/decisions.md` 记录仍然有效的主要设计决策。
+
+`docs/use-case.md` 提供一个采购与物流参考场景。
+
+`docs/references.md` 记录外部协议和标准参考来源。
+
+## 依赖关系
+
+核心执行方向可以概括为：
+
+``` text
+Binding 或原生调用
+        |
+        v
+身份与委托
+        |
+        v
+Canonical Operation
+        |
+        v
+Effect
+        |
+        v
+Connector
+        |
+        v
+企业系统
 ```
 
-FastAPI, SQLite, HTTP, Docker, vendor SDKs and vendor-specific APIs belong to implementation/connector layers and must not become Core requirements.
-
-## 2. Repository map / 仓库地图
-
-```text
-a2eo-v0.4.5-alpha/
-├── LICENSE                         # Apache License 2.0 authoritative text
-├── NOTICE                          # copyright / attribution notice
-├── COPYRIGHT                       # concise copyright declaration
-├── README.md                       # 中文主 landing page
-├── README.en.md                    # English landing page
-├── HANDBOOK.md                     # documentation entry point
-├── PROJECT_STRUCTURE.md            # this structure contract
-├── SECURITY.md                     # security boundary and reporting guidance
-├── CONTRIBUTING.md                 # contribution workflow
-├── GOVERNANCE.md                   # project roles, decisions and maintainer boundary
-├── ROADMAP.md                      # evidence-driven public roadmap
-├── CODE_OF_CONDUCT.md              # community behavior policy
-├── SUPPORT.md                      # support routing / no-SLA boundary
-├── CHANGELOG.md
-├── RELEASE_CHECKLIST.md
-├── RELEASE_NOTES_v0.4.4-alpha.md
-├── MANIFEST.in                     # explicit source-distribution publication payload
-│
-├── spec/                            # [Normative] Core Profile: vendor-neutral WHAT
-├── schemas/                         # [Normative] machine-readable domain/contracts
-├── governance/                      # [Normative/Reference] trusted delegation model
-├── conformance/                     # invariants, manifests, validation mappings
-│
-├── bindings/
-│   ├── aip/                         # AIP v02.01 exact wire + ACPs v2.1 Trust Context
-│   ├── a2a/                         # experimental A2A mapping/adapter
-│   └── mcp/                         # experimental MCP tool-binding subset
-│
-├── connectors/
-│   ├── capabilities.py              # per-operation forward + compensation guarantees
-│   ├── spi.py                       # Connector Descriptor / SPI
-│   ├── sdk.py                       # basic Python Connector SDK
-│   ├── http.py                      # HTTP adapter; no hidden mutation retry
-│   ├── sandbox.py                   # deterministic in-process reference sandbox
-│   └── erpnext.py                   # real ERPNext Purchase Order reference Connector
-│
-├── reliability/
-│   ├── effects.py                   # stable key -> RESERVE -> INVOKE -> CONFIRM
-│   ├── reconciliation.py            # external-truth reconciliation
-│   ├── connector_runtime.py         # forward + Compensation-as-an-Effect runtime
-│   └── manual_control.py            # durable exceptional human resolution
-│
-├── hosted/                          # research/reference hosted runtime; not production HA
-├── distributed/                     # multi-agent integration reference process set
-├── external_sandbox/                # test-only HTTP/SQLite ERP failure-injection service
-├── src/a2eo/                     # installable package entry modules
-│
-├── tests/                            # Core / Enterprise Interop / Integration regression tests
-├── scripts/                          # isolated gates, release checks, wheel/sdist + publication-tree audits
-├── .github/                        # Issue/PR templates, CODEOWNERS, Dependabot, CI/publish workflows
-├── docs/
-│   ├── zh-CN/                        # China-first Quickstart / concepts / AIP / ERPNext
-│   ├── en/                           # English companion docs
-│   ├── introduction.zh-CN.md          # legacy bilingual-era Chinese introduction
-│   ├── introduction.en.md             # English onboarding / project introduction
-│   ├── manuals/                      # bilingual technical manuals
-│   ├── poc/                          # PoC/reality-validation material
-│   ├── licensing-zh-en.md            # licensing scope explanation
-│   ├── public-release-guide-zh-en.md  # GitHub/PyPI publication settings
-│   └── references.md                 # standards/reference provenance
-├── reports/                          # current execution evidence + clearly marked historical reports
-├── deploy/                           # experimental deployment/reference assets
-└── config/                           # example/non-secret configuration
-```
-
-## 3. Public open-source surface / 公开开源层
-
-The project-original protocol/profile specifications, schemas, basic SDK, open reference implementation, conformance material, tests and documentation in this repository are licensed under **Apache-2.0**, unless a specific file explicitly states otherwise. See `LICENSE`, `NOTICE`, `COPYRIGHT`, and `docs/licensing-zh-en.md`.
-
-本仓库项目原创的协议/Profile 规范、Schema、基础 SDK、开放参考实现、一致性材料、测试和文档采用 **Apache-2.0**；具体以 `LICENSE`、`NOTICE`、`COPYRIGHT` 和 `docs/licensing-zh-en.md` 为准。
-
-Third-party standards, dependencies, trademarks and vendor APIs are not relicensed by A2EO.
-
-## 4. Normative vs reference / 规范与参考实现边界
-
-- `spec/`, normative schemas and explicitly marked conformance invariants define project requirements.
-- Root `schemas/*.schema.json` remain the schema source of truth and are also mapped directly into the Python wheel as `a2eo.schemas` package resources; the wheel must not depend on a repository checkout to validate scenarios.
-- `connectors/`, `reliability/`, `hosted/`, `distributed/`, and `external_sandbox/` demonstrate or test those requirements; implementation choices are not automatically normative.
-- `external_sandbox/` is deliberately a failure-injection test service. It is **not** SAP/用友/金蝶 or any vendor compatibility evidence.
-- AIP coverage remains the verified `ACPs-spec-AIP-v02.01` Direct RPC exact subset already documented in the repository. Full Streaming, Notification, Group/MQ, certification and full official SDK parity remain **Not Verified**.
-
-## 5. Gate ownership / 三道 Gate
-
-Release verification remains intentionally separated into independent processes:
-
-```text
-Core Gate                 -> Core/Profile/security invariants
-Enterprise Interop Gate   -> bindings + Connector/SDK + enterprise safety
-Integration Gate          -> process/network/crash-window lifecycle
-```
-
-A single passing Integration assertion set is not evidence that the other two gates ran, and CI must invoke all three explicitly.
-
-## 6. Change rule / 后续修改规则
-
-This layout is the **current open-source publication baseline** and is **not immutable**; it is not an immutable architecture artifact. A future release may add, rename or split directories when a real protocol, security, reliability, enterprise-validation or contributor need justifies it. Such changes should update `PROJECT_STRUCTURE.md`, release notes, conformance manifest, and relevant tests in the same change.
+`conformance/` 和 `tests/` 从外部验证这条执行链，不参与业务调用本身。

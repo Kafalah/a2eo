@@ -1,49 +1,101 @@
-# Security Policy / 安全说明
+# 安全说明
 
-**Copyright 2026 Kafalah — Apache-2.0**
+A2EO
+当前是实验性协议和参考实现。源码可用于研究、集成验证和受控测试，但真实企业部署仍需要独立完成身份系统、密钥管理、权限治理、数据保护、监控和基础设施安全设计。
 
-A2EO v0.4.5-alpha is experimental open-source research/reference software. Do **not** use this alpha for unattended real purchasing, payment, production control, PLC/robot control, or as a substitute for enterprise IAM/security review.
+## 安全边界
 
-## Security boundary / 安全边界
+A2EO 的执行链遵循以下顺序：
 
-A2EO keeps the following trust path:
+``` text
+结构化请求
+  |
+  v
+数据与语义验证
+  |
+  v
+可信身份
+  |
+  v
+委托与企业授权
+  |
+  v
+必要的人工审批
+  |
+  v
+Canonical Operation
+  |
+  v
+Effect
+  |
+  v
+Connector
+  |
+  v
+企业系统
+```
 
-`Structured Intent -> Schema/Semantic Validation -> Trusted Identity/Delegation -> Authorization -> Policy -> Human Approval when required -> Deterministic Executor -> Enterprise Connector -> Evidence`
+身份可信不代表操作已经获得企业权限。
 
-Key rules:
+Agent、消息或工具参数中携带的权限声明不能直接作为授权依据。委托、策略和人工处置权限必须来自可信的服务端状态或认证系统。
 
-- Agent capability is not authorization.
-- Message-carried identity/delegation/approval claims are not automatically trusted.
-- External mutations use a stable Effect ledger and fail closed on ambiguous outcomes.
-- `RESERVED` means **external outcome unknown**.
-- Compensation/cancellation is another external side effect; it has its own recovery contract and uncertainty window.
-- Forward retry guarantees never automatically authorize compensation retry.
-- Weak/eventually-consistent `NOT_FOUND` is not proof of no effect.
-- Human exceptional resolution requires trusted authority, matching trust domain/tenant, explicit permission, authentication context and evidence.
-- `ABORT_UNRESOLVED` preserves `UNRESOLVED`; unknown truth must not be rewritten as a convenient failure.
-- Stale workers may not finalize remote-call outcomes after losing lease/fencing ownership.
+## 外部写操作
 
-Normative/review material includes:
+所有可能改变外部企业状态的操作都应先建立稳定 Effect，再调用 Connector。
 
-- `conformance/security-invariants-v0.1.0-alpha.md`
-- `conformance/reliability-invariants-v0.2.0-alpha.md`
-- `conformance/delegation-invariants-v0.3.0-alpha.md`
-- `conformance/enterprise-connector-invariants-v0.4.0-alpha.md`
-- `conformance/enterprise-safety-invariants-v0.4.1-alpha.md`
-- `conformance/compensation-manual-invariants-v0.4.2-alpha.md`
+超时、连接中断、响应丢失、调用后的 5xx 或 Worker
+崩溃，都不能单独证明外部操作没有发生。
 
-## Development defaults / 开发默认配置
+结果无法确认时，Effect
+应保持能够表达"不确定"的状态，并进入对账或人工处置。
 
-The literal defaults `dev-secret-change-me` and `dev-admin-change-me`, local SQLite stores, test-fault headers, deterministic sandboxes and local HTTP services are for development/conformance only. The Hosted info surface warns when those development defaults are active. They are not production security controls. Never publish real credentials or enterprise data in `.env`, reports, fixtures, issues, or example configuration.
+## 重试
 
-## Reporting a vulnerability / 漏洞报告
+自动重试必须建立在可验证的恢复能力上。
 
-For the public GitHub repository, enable and prefer **Private Vulnerability Reporting / Security Advisories**. Do not post credentials, private enterprise data, or step-by-step exploitation details for a real deployment in a public issue or Discussion.
+如果外部系统不能保证同一稳定 key
+的服务端幂等，并且无法可靠查询原操作结果，A2EO
+不应自动再次执行同一写操作。
 
-Before the repository setting is enabled, contact the repository maintainer through the owner profile before public disclosure. The current maintainer identifier is **Kafalah**. See `docs/public-release-guide-zh-en.md` for the required publication setting.
+Connector 返回的临时字段不能自行提高重试权限。恢复能力必须来自可信
+Connector Contract。
 
-No response-time/SLA commitment is claimed for this alpha.
+## 补偿
 
-## Supported versions / 支持范围
+补偿是新的外部写操作，不是本地状态回滚。
 
-Only the latest repository alpha receives active development attention. Historical alpha packages remain research artifacts and may contain known limitations already fixed in later versions.
+取消采购单、撤销运输任务等操作同样可能超时或产生不确定结果，因此补偿需要自己的
+Effect、幂等和对账规则。
+
+## 人工处置
+
+人工处置必须验证操作人员身份、租户、权限和证据。
+
+如果人工确认系统无法判断外部操作是否发生，应保留
+`UNRESOLVED`，而不是为了结束流程将其改写为普通失败。
+
+## 开发配置
+
+仓库中的本地 SQLite、示例配置、测试故障注入和开发密钥只用于开发与测试。
+
+不得在生产环境继续使用示例密钥，也不得将真实访问令牌、私钥、企业数据或连接凭据写入示例文件、测试数据和普通审计记录。
+
+## 漏洞处理
+
+部署方应建立自己的安全报告渠道和响应流程。
+
+公开报告问题时，不应包含真实企业凭据、私有业务数据或可直接利用真实系统的敏感细节。
+
+## 生产使用
+
+A2EO 不提供生产环境安全认证，也不替代部署方的安全评审。
+
+在真实采购、库存、生产、物流或其他关键业务中使用前，应完成至少以下工作：
+
+-   接入可信身份和权限系统。
+-   使用生产级密钥与凭据管理。
+-   使用可靠的持久化存储。
+-   配置审计、监控、备份和恢复。
+-   验证 Connector 对目标系统的真实行为。
+-   执行适用的一致性和故障测试。
+-   对高风险操作设置人工审批或人工处置路径。

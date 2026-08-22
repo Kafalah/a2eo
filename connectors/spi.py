@@ -9,6 +9,11 @@ from .capabilities import ConnectorCapabilities
 from .contracts import ConnectorResult, ReconciliationResult
 
 
+LEGACY_CONTRACT_VERSION = "0.4.2"
+CURRENT_CONTRACT_VERSION = "0.4.6"
+SUPPORTED_CONTRACT_VERSIONS = frozenset({LEGACY_CONTRACT_VERSION, CURRENT_CONTRACT_VERSION})
+
+
 class ConnectorContractError(RuntimeError):
     """Raised when a connector does not satisfy the declared Enterprise Connector SPI."""
 
@@ -18,11 +23,9 @@ class ConnectorDescriptor:
     connector_id: str
     system_type: str
     operations: frozenset[str]
-    # Compatibility fallback for a single-operation connector. New connectors
-    # SHOULD use operation_contracts; machine contracts always serialize them.
     capabilities: ConnectorCapabilities | None = None
     operation_contracts: Mapping[str, ConnectorCapabilities] = field(default_factory=dict)
-    contract_version: str = "0.4.2"
+    contract_version: str = CURRENT_CONTRACT_VERSION
 
     def supports(self, operation: str) -> bool:
         return operation in self.operations
@@ -50,29 +53,48 @@ class ConnectorDescriptor:
             raise ConnectorContractError(str(exc)) from exc
         return cap
 
-    def to_contract_dict(self) -> dict[str, Any]:
-        def enc(cap: ConnectorCapabilities) -> dict[str, bool]:
-            return {
-                "supports_stable_idempotency_key": cap.supports_stable_idempotency_key,
-                "supports_lookup_by_effect_key": cap.supports_lookup_by_effect_key,
-                "supports_compensation": cap.supports_compensation,
-                "supports_dry_run": cap.supports_dry_run,
-                "not_found_proves_no_effect": cap.not_found_proves_no_effect,
-                "compensation_supports_stable_idempotency_key": cap.compensation_supports_stable_idempotency_key,
-                "compensation_supports_lookup_by_effect_key": cap.compensation_supports_lookup_by_effect_key,
-                "compensation_not_found_proves_no_effect": cap.compensation_not_found_proves_no_effect,
-            }
-
-        operation_contracts = {
-            op: enc(self.safety_for(op)) for op in sorted(self.operations)
+    @staticmethod
+    def _encode_capability(cap: ConnectorCapabilities, *, version: str) -> dict[str, bool]:
+        raw = {
+            "supports_stable_idempotency_key": cap.supports_stable_idempotency_key,
+            "supports_lookup_by_effect_key": cap.supports_lookup_by_effect_key,
+            "supports_compensation": cap.supports_compensation,
+            "supports_dry_run": cap.supports_dry_run,
+            "not_found_proves_no_effect": cap.not_found_proves_no_effect,
+            "compensation_supports_stable_idempotency_key": cap.compensation_supports_stable_idempotency_key,
+            "compensation_supports_lookup_by_effect_key": cap.compensation_supports_lookup_by_effect_key,
+            "compensation_not_found_proves_no_effect": cap.compensation_not_found_proves_no_effect,
         }
-        return {
+        if version == CURRENT_CONTRACT_VERSION:
+            raw.update(
+                supports_async_confirmation=cap.supports_async_confirmation,
+                supports_cancellation=cap.supports_cancellation,
+                external_reference_stable=cap.external_reference_stable,
+            )
+        return raw
+
+    def to_contract_dict(self) -> dict[str, Any]:
+        operation_contracts = {
+            op: self._encode_capability(self.safety_for(op), version=self.contract_version)
+            for op in sorted(self.operations)
+        }
+        contract: dict[str, Any] = {
             "contract_version": self.contract_version,
             "connector_id": self.connector_id,
             "system_type": self.system_type,
             "operations": sorted(self.operations),
             "operation_contracts": operation_contracts,
         }
+        if self.contract_version == CURRENT_CONTRACT_VERSION:
+            # Derived profiles are included in the machine contract so operators
+            # can read guarantees without reverse-engineering boolean combinations.
+            from a2eo.conformance.profile import profile_from_capabilities
+
+            contract["guarantee_profiles"] = {
+                op: profile_from_capabilities(op, self.safety_for(op)).to_dict()
+                for op in sorted(self.operations)
+            }
+        return contract
 
 
 class EnterpriseConnector(Protocol):
@@ -99,7 +121,7 @@ def require_descriptor(connector: Any) -> ConnectorDescriptor:
     descriptor = getattr(connector, "descriptor", None)
     if not isinstance(descriptor, ConnectorDescriptor):
         raise ConnectorContractError("connector must expose a ConnectorDescriptor as .descriptor")
-    if descriptor.contract_version != "0.4.2":
+    if descriptor.contract_version not in SUPPORTED_CONTRACT_VERSIONS:
         raise ConnectorContractError(
             f"unsupported connector contract_version: {descriptor.contract_version!r}"
         )

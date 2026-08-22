@@ -1,13 +1,42 @@
-# Delegation Invariants v0.3.0-alpha / 委托授权不变量
+# 委托授权不变量
 
-Normative keywords **MUST / MUST NOT / SHOULD** are used intentionally.
+## DEL-001 可信解析
 
-- **DEL-001 Trusted resolution** — A mutating action carrying a `delegation_ref` MUST resolve the grant from a trusted authority/store. A grant body self-asserted by an Agent MUST NOT be treated as authority.
-- **DEL-002 Tenant binding** — A delegation MUST NOT be usable across tenants/organizations outside its issued trust domain.
-- **DEL-003 Subject binding** — The delegate Agent identity MUST match the subject authorized by the grant.
-- **DEL-004 Action scope** — The requested business action MUST be explicitly included in the grant.
-- **DEL-005 Resource scope** — Resource constraints MUST be checked before execution.
-- **DEL-006 Financial scope** — Amount/currency constraints MUST be checked by trusted policy, not by the delegated Agent.
-- **DEL-007 Expiry** — Expired grants MUST fail closed.
-- **DEL-008 Revocation** — Revoked grants MUST fail closed even if a caller still holds the old reference.
-- **DEL-009 Auditability** — Authorization decisions SHOULD record the delegation reference and decision code, but SHOULD NOT expose credentials/secrets.
+写操作携带 `delegation_ref` 时，MUST 从可信授权系统或服务端存储解析
+Grant。
+
+Agent 自行提供的 Grant 内容 MUST NOT 直接作为权限来源。
+
+## DEL-002 租户绑定
+
+Delegation MUST NOT 跨越其签发的租户或组织信任域使用。
+
+## DEL-003 主体绑定
+
+当前 Agent 身份必须与 Grant 授权的 delegate subject 一致。
+
+## DEL-004 操作范围
+
+请求的企业 action 必须明确包含在 Grant 允许范围内。
+
+## DEL-005 资源范围
+
+执行前必须检查 resource scope。
+
+## DEL-006 金额与币种
+
+金额和币种限制必须由可信策略或 Grant 检查，不能由被委托 Agent 自己决定。
+
+## DEL-007 过期
+
+过期 Grant MUST 拒绝。
+
+## DEL-008 撤销
+
+已撤销 Grant MUST 拒绝，即使调用方仍持有原引用。
+
+## DEL-009 授权证据
+
+授权结果 SHOULD 记录 delegation reference 和 decision code。
+
+证据不应暴露凭据和秘密。

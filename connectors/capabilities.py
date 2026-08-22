@@ -9,9 +9,9 @@ from dataclasses import dataclass
 class ConnectorCapabilities:
     """Recovery/safety guarantees for one connector operation.
 
-    These flags are trusted contract guarantees, not implementation wishes.
-    Compensation has its own recovery window: declaring that an operation can
-    be compensated does *not* imply that compensation replay is safe.
+    These values are trusted operation-contract guarantees.  They describe what
+    A2EO is allowed to infer after transport ambiguity; they are never upgraded
+    from a response body or from optimistic vendor behavior.
     """
 
     supports_stable_idempotency_key: bool
@@ -20,13 +20,20 @@ class ConnectorCapabilities:
     supports_dry_run: bool
     not_found_proves_no_effect: bool = False
 
-    # Compensation-as-an-Effect recovery guarantees. These are deliberately
-    # independent from the forward mutation guarantees above.
+    # Compensation is a second side effect with independent recovery guarantees.
     compensation_supports_stable_idempotency_key: bool = False
     compensation_supports_lookup_by_effect_key: bool = False
     compensation_not_found_proves_no_effect: bool = False
 
+    # v0.4.6 Connector Contract v2 guarantees.  Defaults preserve v0.4.2 callers.
+    supports_async_confirmation: bool = False
+    supports_cancellation: bool = False
+    external_reference_stable: bool = True
+
     def validate(self) -> None:
+        for name, value in vars(self).items():
+            if not isinstance(value, bool):
+                raise ValueError(f"connector capability {name} must be boolean")
         if self.not_found_proves_no_effect and not self.supports_lookup_by_effect_key:
             raise ValueError(
                 "not_found_proves_no_effect requires supports_lookup_by_effect_key=true"

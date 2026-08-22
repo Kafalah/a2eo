@@ -1,33 +1,46 @@
-# AIP Trust Context v2 invariants — v0.4.5-alpha final security revision
+# AIP Trust Context 不变量
 
-Status: Experimental Alpha. These are **A2EO project invariants**, not official AIP/ACPs certification criteria.
+这些规则约束 AIP 身份进入 A2EO 企业执行流程时的安全边界。
 
-## Identity projection
+## 身份映射
 
-1. A2EO consumes an upstream verified AIC; it does not issue or independently certify AIC/CAI.
-2. AIP wire `senderId` MUST equal the upstream authenticated AIC.
-3. ACPs AIA defines CAI as the **Certificate of Agent Identity** used in identity authentication. ACPs v02.01 does not define an `acps://` CAI URI scheme. If A2EO carries `cai_uri`, it is an optional **A2EO experimental reference** using `a2eo-cai://{AIC}` and MUST NOT be represented as an ACPs-standardized field.
-4. Security-relevant ACS metadata MUST come from the configured trusted Registry / Discovery path and MUST be active.
+1.  A2EO 接收上游已经验证的 AIC，不负责签发或独立认证 AIC、CAI。
+2.  AIP wire `senderId` MUST 与上游已经认证的 AIC 一致。
+3.  源码中的 `a2eo-cai://{AIC}` 是 A2EO 自己的实验性引用格式，MUST NOT
+    描述为 ACPs 标准 CAI URI。
+4.  与安全有关的 ACS metadata 必须来自配置的可信 Registry 或 Discovery
+    来源，并且处于有效状态。
 
-## Canonical Operation / tenant boundary
+## Canonical Operation 与租户
 
-5. One concrete mutation MUST be represented as a single `CanonicalOperation` containing task, tenant, action, resource, monetary policy dimensions and the **exact Connector payload**.
-6. Authorization MUST evaluate that same Canonical Operation; the Effect request MUST persist that Canonical Operation; the Connector MUST receive its embedded payload. Authorization inputs and the real mutation payload MUST NOT be independently mutable.
-7. `Task tenant == Authority/Canonical Operation tenant == Delegation tenant` MUST hold. A mismatch fails closed before external invocation.
-8. Monetary amount MUST be finite and non-negative. When amount is present, currency MUST be a three-letter code; top-level `payload.amount` / `payload.currency`, when present, MUST match the authorized amount/currency.
+5.  一次具体写操作必须使用单一 Canonical Operation 表示，包含
+    task、tenant、action、resource、金额维度和真实 Connector payload。
+6.  授权、Effect 和 Connector 必须使用同一个 Canonical
+    Operation。授权参数和真实 payload MUST NOT 独立变化。
+7.  Task tenant、Authority/Canonical Operation tenant 和 Delegation
+    tenant 必须一致。
+8.  金额必须有限且非负。存在金额时必须有三位货币代码。payload
+    顶层金额和币种存在时必须与授权值一致。
 
-## Capability / authority boundary
+## 能力与权限
 
-9. ACS skills/capabilities are advisory metadata and MUST NOT become enterprise authority.
-10. Enterprise authority MUST be resolved from trusted A2EO server-side delegation/policy state using a reference, not from a self-asserted message-carried grant.
-11. Tenant, action, resource, amount, currency and expiry constraints MUST be evaluated for the Canonical Operation.
+9.  ACS skills 和 capabilities 只作为能力信息，MUST NOT
+    直接成为企业权限。
+10. 企业权限必须通过引用从 A2EO 可信服务端 Delegation 或 Policy
+    状态解析，不能接受消息自带 Grant 作为权限来源。
+11. Canonical Operation 必须检查
+    tenant、action、resource、amount、currency 和 expiry 等约束。
 
-## Execution / evidence binding
+## 执行与证据
 
-12. Verified AIP identity, Canonical Operation and the resulting enterprise authorization decision MUST be projected into a sanitized Effect execution context.
-13. Authorization evidence and the persisted Canonical Operation MUST carry the same `canonical_operation_hash` / `operation_hash` binding.
-14. A denied authorization MUST NOT reserve or invoke the external business mutation.
-15. Reuse of the same stable effect key with a different request or execution/authority context MUST fail closed.
-16. An authority-bound Effect MUST NOT be replayed with `execution_context=None`; context downgrade is a conflict, not a compatibility fallback.
-17. Audit/effect evidence MUST NOT contain private keys, access tokens, client secrets or equivalent credential material.
-18. `acps_release=2.1.0` and AIP interaction `protocol_version=02.01` MUST remain separately represented.
+12. 已验证 AIP 身份、Canonical Operation
+    和企业授权结果必须形成经过清洗的 Effect execution context。
+13. 授权证据与持久化 Canonical Operation 必须使用同一个 operation hash。
+14. 授权被拒绝时 MUST NOT reserve 或调用外部写操作。
+15. 同一 effect key 对应不同请求或不同授权上下文时 MUST 拒绝。
+16. 已绑定 authority context 的 Effect MUST NOT 通过
+    `execution_context=None` 降级重放。
+17. 审计和 Effect 证据 MUST NOT 包含私钥、access token、client secret
+    或等价凭据。
+18. ACPs release 与 AIP interaction protocol version
+    必须作为不同字段表达，不能混为同一个版本号。

@@ -1,22 +1,15 @@
-include LICENSE NOTICE COPYRIGHT README.md README.en.md HANDBOOK.md POSITIONING.md PROJECT_STRUCTURE.md CHANGELOG.md RELEASE_CHECKLIST.md ROADMAP.md SECURITY.md SUPPORT.md GOVERNANCE.md CONTRIBUTING.md CODE_OF_CONDUCT.md
-include RELEASE_NOTES_v0.4.4-alpha.md RELEASE_NOTES_v0.4.5-alpha.md requirements.txt requirements-dev.txt
+include LICENSE NOTICE COPYRIGHT README.md HANDBOOK.md PROJECT_STRUCTURE.md SECURITY.md requirements.txt
 recursive-include docs *.md
 recursive-include spec *.md
 recursive-include schemas *.json *.py
 recursive-include conformance *.md *.json
 recursive-include config *.json
-recursive-include examples *.sh *.py
-recursive-include deploy Dockerfile *.yml
-include reports/README.md reports/v0.4.4-alpha-final-verification-zh-CN.md reports/v0.4.5-alpha-final-verification-zh-CN.md
 recursive-include bindings *.py *.json *.md
 recursive-include connectors *.py
 recursive-include reliability *.py
 recursive-include governance *.py
 recursive-include hosted *.py
-recursive-include distributed *.py
-recursive-include external_sandbox *.py
 recursive-include src *.py
-recursive-include scripts *.py *.sh
 recursive-include tests *.py
 prune build
 prune dist

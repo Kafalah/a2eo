@@ -1,8 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Security vulnerability / 安全漏洞
-    url: https://github.com/Kafalah/a2eo/security/policy
-    about: Do not disclose exploitable security details in a public issue. Follow SECURITY.md/private reporting.
-  - name: Discussions / 开放讨论
-    url: https://github.com/Kafalah/a2eo/discussions
-    about: Use Discussions for Q&A and open-ended architecture/design conversation after it is enabled.

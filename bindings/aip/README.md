@@ -1,44 +1,24 @@
-# AIP Binding — v0.4.5-alpha
+# AIP Binding
 
-这是 A2EO 面向中国开发者的优先 Binding。它的目标不是重新实现 AIP，而是**消费上游 AIP 已经建立的可信身份/互联上下文，并把它安全延伸到企业真实副作用执行。**
+AIP Binding 将 AIP 的可信身份和 direct RPC 对象映射到 A2EO。
 
-## 版本边界
+## 主要职责
 
-- ACPs 社区映射基线：`2.1.0`
-- AIP 交互 wire 映射：`ACPs-spec-AIP-v02.01` 已验证子集
-- 这两个版本号含义不同，代码中分别记录 `acps_release` 与 `protocol_version`。
+Binding 验证 wire `senderId` 与上游已经认证的 AIC
+是否一致，并将可信身份映射为 A2EO Principal。
 
-## v0.4.5 的 Trust Context v2
+进入企业写操作后，A2EO 继续使用服务端 Delegation、Canonical
+Operation、Effect 和 Connector 规则。
 
-```text
-AIP 已验证身份
-  AIC / senderId / CAI / ACS provenance / channel
-                ↓
-          AIPTrustContext
-                ↓
-   bind_aip_enterprise_authority()
-                ↓
-服务端 delegation_ref / issuer / tenant / action / resource / amount
-                ↓
-        Authorization Decision
-                ↓
- AIPEnterpriseAuthorityContext.evidence()
-                ↓
-       Effect execution_context
-                ↓
-         Audit / Reconciliation
-```
+ACS skills 只表示能力描述，不能直接成为企业权限。
 
-## 安全不变量
+## 实现范围
 
-1. `senderId` 必须与上游已验证 AIC 一致。
-2. ACS 只有来自 Registry/Discovery 时才可作为可信身份元数据。
-3. `ACS.skills` 永远是描述性信息，**Capability ≠ Authority**。
-4. Agent 只能提交 `delegation_ref`；真正 Grant 必须从 A2EO 服务端可信存储解析。
-5. 被拒绝的授权不能先创建真实外部 Effect。
-6. Effect 一旦绑定执行上下文，同一个 `effect_key` 不允许换授权链重放。
-7. Evidence 只保存非秘密投影，不保存 token、private key、client secret。
+当前源码覆盖 direct RPC 所需的
+Message、TaskCommand、TaskResult、TaskStatus、Product、DataItem 和
+JSON-RPC `rpc` 子集。
 
-中文教程：[`../../docs/zh-CN/06-AIP集成.md`](../../docs/zh-CN/06-AIP集成.md)
+源码中的 `a2eo-cai://` 是 A2EO 自己的实验性引用格式，不是 AIP/ACPs 标准
+URI。
 
-> A2EO 当前不宣称 AIP 官方认证、GB/Z 185 符合性认证，也不提供 CA/Registry 的生产替代实现。
+完整说明见 `docs/zh-CN/06-AIP集成.md`。

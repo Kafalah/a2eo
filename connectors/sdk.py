@@ -73,16 +73,30 @@ class EnterpriseConnectorBase(ABC):
 
 
 def descriptor_from_contract(contract: Mapping[str, Any]) -> ConnectorDescriptor:
-    """Build and validate a descriptor from the machine-readable v0.4.2 contract."""
+    """Build and validate a descriptor from v0.4.2 or v0.4.6 machine contracts.
+
+    v0.4.6 adds three operation guarantees and a derived ``guarantee_profiles``
+    section.  The profile is never trusted blindly: it is recomputed from the
+    safety flags and must match exactly.
+    """
+    from .spi import CURRENT_CONTRACT_VERSION, LEGACY_CONTRACT_VERSION
+
+    if not isinstance(contract, Mapping):
+        raise ConnectorContractError("connector contract must be an object")
+    version = contract.get("contract_version")
+    if version not in {LEGACY_CONTRACT_VERSION, CURRENT_CONTRACT_VERSION}:
+        raise ConnectorContractError("unsupported connector contract_version")
+
     required = {"contract_version", "connector_id", "system_type", "operations", "operation_contracts"}
+    if version == CURRENT_CONTRACT_VERSION:
+        required.add("guarantee_profiles")
     missing = required - set(contract)
     if missing:
         raise ConnectorContractError(f"connector contract missing fields: {sorted(missing)}")
     extra = set(contract) - required
     if extra:
         raise ConnectorContractError(f"connector contract has unsupported fields: {sorted(extra)}")
-    if contract["contract_version"] != "0.4.2":
-        raise ConnectorContractError("unsupported connector contract_version")
+
     connector_id = contract["connector_id"]
     if not isinstance(connector_id, str) or not connector_id.strip():
         raise ConnectorContractError("connector_id must be a non-empty string")
@@ -100,8 +114,8 @@ def descriptor_from_contract(contract: Mapping[str, Any]) -> ConnectorDescriptor
     raw_contracts = contract["operation_contracts"]
     if not isinstance(raw_contracts, Mapping):
         raise ConnectorContractError("operation_contracts must be an object")
-    parsed: dict[str, ConnectorCapabilities] = {}
-    required_flags = (
+
+    legacy_flags = (
         "supports_stable_idempotency_key",
         "supports_lookup_by_effect_key",
         "supports_compensation",
@@ -111,6 +125,13 @@ def descriptor_from_contract(contract: Mapping[str, Any]) -> ConnectorDescriptor
         "compensation_supports_lookup_by_effect_key",
         "compensation_not_found_proves_no_effect",
     )
+    v2_flags = legacy_flags + (
+        "supports_async_confirmation",
+        "supports_cancellation",
+        "external_reference_stable",
+    )
+    required_flags = v2_flags if version == CURRENT_CONTRACT_VERSION else legacy_flags
+    parsed: dict[str, ConnectorCapabilities] = {}
     for operation, raw in raw_contracts.items():
         if not isinstance(operation, str) or not operation.strip():
             raise ConnectorContractError("operation_contracts keys must be non-empty strings")
@@ -129,13 +150,25 @@ def descriptor_from_contract(contract: Mapping[str, Any]) -> ConnectorDescriptor
         values = {name: raw[name] for name in required_flags}
         if any(not isinstance(value, bool) for value in values.values()):
             raise ConnectorContractError(f"operation contract {operation} safety flags must be booleans")
-        parsed[operation] = ConnectorCapabilities(**values)
+        if version == LEGACY_CONTRACT_VERSION:
+            values.update(
+                supports_async_confirmation=False,
+                supports_cancellation=False,
+                external_reference_stable=True,
+            )
+        cap = ConnectorCapabilities(**values)
+        try:
+            cap.validate()
+        except ValueError as exc:
+            raise ConnectorContractError(str(exc)) from exc
+        parsed[operation] = cap
+
     descriptor = ConnectorDescriptor(
         connector_id=connector_id,
         system_type=system_type,
         operations=operations,
         operation_contracts=parsed,
-        contract_version="0.4.2",
+        contract_version=version,
     )
 
     class _Holder:
@@ -143,4 +176,9 @@ def descriptor_from_contract(contract: Mapping[str, Any]) -> ConnectorDescriptor
 
     holder = _Holder()
     holder.descriptor = descriptor
-    return require_descriptor(holder)
+    descriptor = require_descriptor(holder)
+    if version == CURRENT_CONTRACT_VERSION:
+        expected_profiles = descriptor.to_contract_dict()["guarantee_profiles"]
+        if contract["guarantee_profiles"] != expected_profiles:
+            raise ConnectorContractError("guarantee_profiles do not match operation safety guarantees")
+    return descriptor

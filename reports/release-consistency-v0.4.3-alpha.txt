@@ -1,1 +1,0 @@
-RELEASE CONSISTENCY PASS: 170 tests; Apache-2.0; Copyright 2026 Kafalah

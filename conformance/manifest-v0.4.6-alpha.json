@@ -1,0 +1,49 @@
+{
+  "release_version": "0.4.6-alpha",
+  "implementation_version": "0.4.6a0",
+  "domain_profile_version": "0.2.0-alpha",
+  "status": "experimental-protocol-source-alpha",
+  "license": "Apache-2.0",
+  "copyright": "Copyright 2026 Kafalah",
+  "invariants": [
+    {
+      "family": "security",
+      "spec": "conformance/security-invariants-v0.1.0-alpha.md"
+    },
+    {
+      "family": "reliability",
+      "spec": "conformance/reliability-invariants-v0.2.0-alpha.md"
+    },
+    {
+      "family": "delegation",
+      "spec": "conformance/delegation-invariants-v0.3.0-alpha.md"
+    },
+    {
+      "family": "aip_trust_context_v045",
+      "spec": "conformance/aip-trust-context-invariants-v0.4.5-alpha.md"
+    },
+    {
+      "family": "connector_conformance_v046",
+      "spec": "conformance/connector-conformance-invariants-v0.4.6-alpha.md",
+      "vectors": "conformance/reality-failure-matrix-v0.4.6-alpha.json",
+      "tests": [
+        "tests/test_connector_conformance_v046.py",
+        "tests/test_connector_contract_v046.py"
+      ]
+    },
+    {
+      "family": "erpnext_reference",
+      "spec": "conformance/erpnext-reference-invariants-v0.4.4-alpha.md",
+      "tests": [
+        "tests/test_erpnext_connector_v044.py"
+      ]
+    },
+    {
+      "family": "odoo19_reference",
+      "tests": [
+        "tests/test_odoo_connector_v046.py"
+      ]
+    }
+  ],
+  "verification": "Run the retained protocol test suite with python -m pytest."
+}

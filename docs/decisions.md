@@ -1,32 +1,56 @@
-# Decision Log
+# 设计决策
 
-## D-001 Core profile is binding-independent
-Reason: business semantics should survive changes in AIP/A2A/MCP transport details.
+本文件记录影响协议结构的主要设计决策。只保留仍然适用于当前源码的内容。
 
-## D-002 RFQ is optional
-Reason: known source / valid contract paths may create a PO without competitive RFQ.
+## Core 不依赖具体 Agent 协议
 
-## D-003 Supplier acknowledgment is optional
-Reason: enterprise policy may or may not require explicit supplier acknowledgment.
+A2EO Core 不绑定 AIP、MCP 或 A2A。
 
-## D-004 ASN is optional
-Reason: goods can be received without an ASN; shipment notice and goods receipt are different facts.
+原因是企业操作的授权、Effect、对账和补偿规则不应随着上层通信协议变化。
 
-## D-005 Payment excluded from v0.0.1
-Reason: keep the first closed loop bounded to procurement + logistics fulfillment.
+## Policy 使用确定性判断
 
-## D-006 Policy engine is deterministic, not an Agent
-Reason: execution authorization should not depend on probabilistic model behavior.
+企业执行授权不依赖概率模型直接决定。
 
-## D-007 Schemas must execute, not decorate
-Reason: every domain object used in the happy path is validated at runtime, and cross-component messages pass through a schema-validated local message bus.
+模型可以生成建议或结构化意图，但最终执行条件应由可验证的策略、委托和审批状态决定。
 
+## Schema 参与运行时验证
 
-## D-008 Connector replay safety is declared, never inferred
-Reason: a real ERP/TMS may accept a mutation while the local worker crashes. Automatic replay is allowed only when the connector explicitly guarantees stable-key idempotency.
+Schema 不只用于文档展示。
 
-## D-009 AIP senderId is not authorization
-Reason: `senderId` is a message claim. A trusted authenticated AIC must match it before that AIC can become the A2EO delegation subject. Authentication still does not bypass delegation.
+进入执行流程的领域对象和协议对象应在运行时验证，避免未验证数据直接进入授权和
+Connector。
 
-## D-010 Shadow Mode has no live-execution fallback
-Reason: first enterprise validation must be observational. If deterministic dry-run is unavailable, Shadow Mode records proposal-only evidence instead of mutating the enterprise system.
+## Connector 的重试安全必须显式声明
+
+A2EO 不根据厂商、HTTP 方法或一次成功调用推断幂等能力。
+
+是否能够安全重放，必须由具体 operation 的 Connector Contract
+声明，并由真实外部系统行为支持。
+
+## AIP senderId 不等于企业权限
+
+AIP `senderId` 是消息身份的一部分。
+
+它必须与上游已经认证的 AIC 一致，但身份验证通过后仍需执行 A2EO
+的委托和企业授权。
+
+## Shadow Mode 不回退到真实写操作
+
+Shadow Mode 用于观察和验证。
+
+如果 Connector 不支持 dry run，系统只记录
+proposal，不允许为了得到结果而调用真实写接口。
+
+## 补偿作为独立 Effect
+
+补偿不是修改本地状态。
+
+真实取消或撤销操作会再次改变外部系统，因此必须作为新的 Effect
+管理自己的执行结果和恢复过程。
+
+## 不确定结果保持不确定
+
+A2EO 不把 timeout、断线或弱 `NOT_FOUND` 自动转换成失败。
+
+没有足够证据时，系统应继续对账或进入人工处置。

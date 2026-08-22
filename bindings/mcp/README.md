@@ -1,11 +1,10 @@
-# MCP Binding — v0.4.5-alpha
+# MCP Binding
 
-MCP 在 A2EO 中是**兼容 Binding**。MCP 负责让 Agent/LLM 应用访问 Tool/Resource；A2EO 负责当这些调用会真正改变企业状态时，进行授权、Effect、恢复与证据管理。
+MCP Binding 将 MCP 工具调用接入 A2EO 的任务和企业执行流程。
 
-```text
-MCP Tool Call → A2EO Operation → Effect → Connector → ERP/MES/WMS/TMS
-```
+MCP 负责工具协议。A2EO 负责企业写操作的委托、授权、Effect、Connector
+和恢复。
 
-v0.4.5 不扩展一套新的 MCP 安全/身份体系，只保证已有 Adapter 与测试不退化。
+MCP Tool 的名称、参数或能力不能替代企业授权。
 
-中文说明：[`../../docs/zh-CN/07-MCP集成.md`](../../docs/zh-CN/07-MCP集成.md)
+完整说明见 `docs/zh-CN/07-MCP集成.md`。

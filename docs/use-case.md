@@ -1,17 +1,39 @@
-# UC-001 — Emergency Spare-Part Procurement + Logistics
+# 参考场景：紧急备件采购与运输
 
-Synthetic scenario:
+这个场景用于说明 A2EO
+如何处理一个同时涉及采购、时效和外部系统写操作的任务。
 
-- Plant: `plant-a`
-- Equipment: `PUMP-07`
-- Part: `6205-2RS`
-- Quantity: `2 EA`
-- Internal available inventory: `0`
-- Failure horizon: `12h`
-- Required arrival: `<= 8h`
-- Supplier A: 320 CNY/EA, stock 10, prep 1h
-- Supplier B: 280 CNY/EA, stock 20, prep 8h
-- Transport A: 5h, 400 CNY
-- Transport B: 14h, 200 CNY
+## 场景条件
 
-The planner must not optimize only unit price. It must choose a feasible procurement + transport combination under policy constraints.
+工厂 A 的设备 `PUMP-07` 需要两个 `6205-2RS` 轴承。
+
+当前内部库存为 0。
+
+设备预计在 12 小时内需要完成维修，备件要求在 8 小时内到达。
+
+供应商 A 单价为 320 CNY，库存 10，备货时间 1 小时。
+
+供应商 B 单价为 280 CNY，库存 20，备货时间 8 小时。
+
+运输方案 A 需要 5 小时，费用 400 CNY。
+
+运输方案 B 需要 14 小时，费用 200 CNY。
+
+## 需要解决的问题
+
+规划不能只比较采购单价。
+
+系统需要同时检查库存、备货时间、运输时间、预算和企业授权范围，形成可执行的采购与运输计划。
+
+当计划最终需要创建采购单或运输任务时，这些操作进入 A2EO 的 Effect 和
+Connector 流程。
+
+如果外部系统返回超时，A2EO 不立即重新下单，而是根据 Connector
+能力查询外部结果，再决定确认、恢复或人工处理。
+
+## 场景用途
+
+该场景是协议行为的参考，不代表 A2EO 只适用于采购物流。
+
+其他会改变真实企业系统状态的业务也可以使用相同的授权、Effect、Connector
+和恢复模型。

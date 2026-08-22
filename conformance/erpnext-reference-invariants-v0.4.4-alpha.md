@@ -1,13 +1,19 @@
-# ERPNext reference Connector invariants — v0.4.4-alpha
+# ERPNext 参考 Connector 不变量
 
-1. Every Purchase Order mutation MUST carry the stable A2EO effect key in a configured ERPNext field.
-2. The Connector MUST perform no hidden HTTP mutation retry.
-3. HTTP timeout / transport error / non-2xx after a mutation request MUST be treated as unknown external outcome, not proof of rollback.
-4. Lookup by effect key MAY confirm `FOUND` external truth.
-5. Zero lookup matches MUST NOT be treated as authoritative proof of no effect in v0.4.4.
-6. Multiple lookup matches MUST become `UNKNOWN` rather than choosing a record.
-7. `supports_stable_idempotency_key` MUST remain false unless the operator explicitly asserts a real server-side uniqueness guarantee for the effect field.
-8. A unique-key replay SHOULD resolve the existing Purchase Order before issuing another POST.
-9. The reference Connector MUST NOT pretend generic Purchase Order deletion/cancellation is safe compensation.
+这些规则用于仓库中的 ERPNext 参考 Connector。
 
-Executable evidence: `tests/test_erpnext_connector_v044.py`.
+1.  每次 Purchase Order 写操作 MUST 把稳定 A2EO effect key 写入配置的
+    ERPNext 字段。
+2.  Connector MUST NOT 对真实写请求执行隐藏的 HTTP retry。
+3.  写请求后的 timeout、transport error 或 non-2xx 不能被解释为远端
+    rollback，结果应保持不确定。
+4.  按 effect key 查询得到唯一对象时，可以使用 `FOUND` 确认外部事实。
+5.  查询结果为零条时，当前参考 Connector 不把它作为 no-effect
+    的权威证明。
+6.  查询到多个匹配对象时，必须返回 `UNKNOWN`，不能任意选择一条。
+7.  只有部署方能够证明真实服务端唯一约束时，才能声明
+    `supports_stable_idempotency_key=true`。
+8.  在已经具备真实唯一约束的环境中，重复执行前 SHOULD 先查询已有
+    Purchase Order。
+9.  参考 Connector 不把通用 Purchase Order 删除或取消描述为天然安全的
+    compensation。

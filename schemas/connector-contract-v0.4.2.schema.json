@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:a2eo:schema:v0.4.2:connector-contract",
+  "title": "A2EO Enterprise Connector Contract v0.4.2 / 企业连接器契约",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "connector_id",
+    "system_type",
+    "operations",
+    "operation_contracts"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "0.4.2"
+    },
+    "connector_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "system_type": {
+      "enum": [
+        "ERP",
+        "WMS",
+        "TMS",
+        "MES",
+        "OTHER"
+      ]
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "operation_contracts": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/operationSafety"
+      }
+    }
+  },
+  "$defs": {
+    "operationSafety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supports_stable_idempotency_key",
+        "supports_lookup_by_effect_key",
+        "supports_compensation",
+        "supports_dry_run",
+        "not_found_proves_no_effect",
+        "compensation_supports_stable_idempotency_key",
+        "compensation_supports_lookup_by_effect_key",
+        "compensation_not_found_proves_no_effect"
+      ],
+      "properties": {
+        "supports_stable_idempotency_key": {
+          "type": "boolean"
+        },
+        "supports_lookup_by_effect_key": {
+          "type": "boolean"
+        },
+        "supports_compensation": {
+          "type": "boolean"
+        },
+        "supports_dry_run": {
+          "type": "boolean"
+        },
+        "not_found_proves_no_effect": {
+          "type": "boolean"
+        },
+        "compensation_supports_stable_idempotency_key": {
+          "type": "boolean"
+        },
+        "compensation_supports_lookup_by_effect_key": {
+          "type": "boolean"
+        },
+        "compensation_not_found_proves_no_effect": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "not_found_proves_no_effect": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "supports_lookup_by_effect_key": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "supports_compensation": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compensation_supports_stable_idempotency_key": {
+                "const": false
+              },
+              "compensation_supports_lookup_by_effect_key": {
+                "const": false
+              },
+              "compensation_not_found_proves_no_effect": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "compensation_not_found_proves_no_effect": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "supports_compensation": {
+                "const": true
+              },
+              "compensation_supports_lookup_by_effect_key": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
