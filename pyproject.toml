@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "a2eo"
-version = "0.4.3a0"
+version = "0.4.4a0"
 description = "A2EO: trusted execution and interoperability between agents and enterprise operations"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -15,7 +15,7 @@ from typing import Any
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 
-app = FastAPI(title="A2EO External ERP Sandbox", version="0.4.3-alpha")
+app = FastAPI(title="A2EO External ERP Sandbox", version="0.4.4-alpha")
 _LOCK = threading.Lock()
 
 

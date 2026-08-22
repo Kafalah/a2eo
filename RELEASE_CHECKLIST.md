@@ -1,75 +1,44 @@
-# v0.4.3-alpha Release Checklist / 发布检查
+# v0.4.4-alpha Release Checklist / 发布检查
 
-**Copyright 2026 Kafalah — Apache-2.0**
+## Identity / metadata
+- [x] Release identity is `v0.4.4-alpha`; Python distribution version is `0.4.4a0`.
+- [x] Profile compatibility remains independently versioned as `0.2.0-alpha`.
+- [x] Hosted / A2A / MCP / distributed metadata reports the v0.4.4 implementation version.
+- [x] Apache-2.0 / Copyright 2026 Kafalah publication surface retained.
 
-## Repository / implementation identity / 仓库与实现身份
+## China-first onboarding
+- [x] `README.md` is Chinese-first.
+- [x] `README.en.md` is shipped.
+- [x] Chinese Quickstart / concepts / AIP / ERPNext docs exist.
+- [x] README explicitly states China-first, Global-compatible and avoids China-only framing.
 
-- [x] Project identity is **A2EO — Agent-to-Enterprise Operations**.
-- [x] A2EO is explicitly documented as **not replacing AIP, A2A or MCP**.
-- [x] Python distribution/import/CLI are `a2eo`; implementation version is `0.4.3a0`.
-- [x] Industrial & Logistics remains the first Domain Profile; compatibility identity remains `0.2.0-alpha`.
-- [x] Hosted/MCP/A2A implementation metadata reports `0.4.3a0` separately from profile compatibility version.
-- [x] Apache-2.0 `LICENSE`, `NOTICE`, `COPYRIGHT` and Copyright 2026 Kafalah are present.
+## AIP boundary
+- [x] ACPs release `2.1.0` and AIP interaction protocol `02.01` are distinct fields.
+- [x] Authenticated AIC must equal wire `senderId`.
+- [x] CAI URI / trusted ACS projection is fail-closed.
+- [x] Direct well-known ACS is not treated as trusted identity metadata by default.
+- [x] ACS skills/capabilities do not become enterprise authorization.
+- [x] Existing AIP v02.01 Direct RPC exact-wire subset remains covered.
+- [x] No claim of full Group/MQ SDK, CAI issuance, Registry implementation or GB/Z 185 certification.
 
-## Onboarding & documentation / 上手与文档
+## ERPNext reality validation
+- [x] Real REST Purchase Order create Connector exists.
+- [x] Stable effect key is persisted in a configurable ERPNext field.
+- [x] Response loss stays unknown/RESERVED.
+- [x] Lookup can confirm a unique existing Purchase Order.
+- [x] Duplicate lookup matches become UNKNOWN.
+- [x] NOT_FOUND is not authoritative absence.
+- [x] Stable automatic retry remains disabled unless server-side uniqueness is explicitly asserted.
+- [x] No generic fake Purchase Order compensation claim.
+- [x] Real response-loss fault-injection demo ships.
 
-- [x] README has a 30-second explanation and 5-minute runnable Quickstart.
-- [x] Dedicated Chinese introduction exists at `docs/introduction.zh-CN.md`.
-- [x] Dedicated English introduction exists at `docs/introduction.en.md`.
-- [x] `HANDBOOK.md` provides role-based reading paths.
-- [x] Architecture document reflects the current A2EO layering rather than the historical v0.0.3 service-only view.
-- [x] Manuals 02–09 contain actionable engineering guidance instead of placeholder summaries.
-- [x] Compatibility matrix distinguishes implementation release, profile identity and historical exact-mapping baselines.
+## Gates / release integrity
+- [x] **85 Core** tests pass on the final v0.4.4 tree.
+- [x] **72 Enterprise Interop** tests pass on the final v0.4.4 tree.
+- [x] **34 Integration** tests pass on the final v0.4.4 tree.
+- [x] **191 tests** total verified.
+- [x] Release consistency passes.
+- [x] Publication-tree audit passes.
+- [x] Wheel and sdist build/verify pass.
 
-## Safety semantics / 安全语义
-
-- [x] Stable Effect identity follows `RESERVE -> INVOKE -> CONFIRM`.
-- [x] `RESERVED` continues to mean external outcome unknown.
-- [x] Compensation remains a first-class durable Effect with independent recovery guarantees.
-- [x] Weak compensation/forward `NOT_FOUND` does not authorize unsafe replay.
-- [x] No safe lookup/replay path routes to durable exceptional human resolution.
-- [x] `ABORT_UNRESOLVED` preserves `UNRESOLVED` rather than fabricating failure.
-- [x] Stale workers cannot finalize effects after fencing/lease loss.
-
-## Verification / 验证
-
-- [x] **85 Core** tests pass on the final v0.4.3 source tree.
-- [x] **51 Enterprise Interop** tests pass on the final v0.4.3 source tree.
-- [x] **34 Integration** tests pass on the final v0.4.3 source tree.
-- [x] **170 tests** total verified.
-- [x] Integration lifecycle checked for project-process residue.
-- [x] Release metadata consistency is machine-checked.
-- [x] Publication-tree audit checks parsable metadata, local Markdown links, legacy identity, credential patterns, local path leaks and runtime/build junk.
-- [x] Python bytecode compilation passes.
-- [x] Wheel builds with the local toolchain.
-- [x] Wheel metadata/content/license/schema payload verification passes.
-- [x] Wheel-installed `a2eo --version` and `a2eo happy` run outside the repository checkout.
-- [x] Current release evidence is regenerated; old build/hash logs are not relabeled as v0.4.3 evidence.
-
-## Public release surface / 公开发布层
-
-- [x] `ROADMAP.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `SECURITY.md` ship.
-- [x] Structured Issues/PR/CODEOWNERS/Dependabot ship.
-- [x] PyPI workflow uses Trusted Publishing/OIDC with no long-lived PyPI token in repository config.
-- [x] Source tree is cleaned of build caches, runtime databases/logs and generated bytecode before packaging.
-- [ ] Push the exact final tree to the canonical public repository.
-- [ ] Re-run Core / Enterprise / Integration / Release Integrity on public CI for that exact commit.
-- [ ] Confirm registry name availability and PyPI Trusted Publisher configuration.
-- [ ] Complete final name/trademark review before broad announcement.
-- [ ] Create the final tag/release assets from the CI-green public commit and publish external `SHA256SUMS`.
-
-## Claim boundary / 声明边界
-
-- [x] Release remains **Experimental Public Alpha / Public Release Candidate**, not Stable or Production Ready.
-- [x] No full AIP/A2A/MCP certification claim.
-- [x] No SAP/用友/金蝶 or other real-vendor compatibility claim without evidence.
-- [x] No Production IAM/HA/immutable audit/security certification claim.
-
-## Before enterprise PoC / 企业 PoC 前
-
-- [ ] Replace sandbox assumptions with documented real operation capability matrices.
-- [ ] Verify real vendor idempotency/lookup/eventual-consistency semantics per operation.
-- [ ] Bind identity abstractions to real enterprise IAM/authentication sources.
-- [ ] Add production secret/network/audit controls.
-- [ ] Validate asynchronous, partial or irreversible compensation behavior.
-- [ ] Define late-response vs manual-resolution conflict policy with real evidence.
+The unchecked verification items are changed to `[x]` only from freshly generated v0.4.4 evidence.

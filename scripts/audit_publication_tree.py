@@ -106,7 +106,7 @@ def main() -> int:
         fail(f"broken local Markdown links: {broken_links[:12]}")
 
     # Current execution evidence must not leak the local audit container path.
-    current_reports = list((ROOT / "reports").glob("*v0.4.3-alpha*.txt"))
+    current_reports = list((ROOT / "reports").glob("*v0.4.4-alpha*.txt"))
     path_leaks = []
     for path in current_reports:
         body = path.read_text(encoding="utf-8", errors="replace")

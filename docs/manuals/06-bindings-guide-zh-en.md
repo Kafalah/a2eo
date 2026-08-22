@@ -6,7 +6,7 @@ A2EO does **not** replace AIP, A2A or MCP. Bindings are adapters at the project 
 
 `bindings/aip/wire_v0201.py` implements and tests the documented `ACPs-spec-AIP-v02.01` Direct RPC exact subset used by this repository. `bindings/aip/identity.py` requires trusted `authenticated_aic` to match the wire sender identity before delegation mapping.
 
-Exact implemented/excluded surface: `bindings/aip/exact-wire-mapping-v0.4.0-alpha.json`. The v0.4.0 filename remains because this exact-wire baseline has not been broadened in v0.4.3. Full AIP conformance/certification remains Not Verified.
+Exact implemented/excluded surface: `bindings/aip/exact-wire-mapping-v0.4.0-alpha.json`. The v0.4.0 filename remains because this exact-wire baseline has not been broadened in v0.4.4. Full AIP conformance/certification remains Not Verified.
 
 ## A2A Binding
 

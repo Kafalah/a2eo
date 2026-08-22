@@ -17,7 +17,7 @@ Independent release gate
 
 ## Current gates / 当前 Gate
 
-v0.4.3-alpha keeps three independently invokable gates:
+v0.4.4-alpha keeps three independently invokable gates:
 
 ```bash
 python scripts/run_core_gate.py                 # 85
@@ -25,7 +25,7 @@ python scripts/run_enterprise_interop_gate.py   # 51
 bash scripts/run_integration_gate.sh             # 34
 ```
 
-Total: **170 tests**.
+Total: **191 tests**.
 
 `python scripts/check_release_consistency.py` separately verifies release/version/publication metadata. `scripts/run_release_gate.sh` is a convenience wrapper only; it does not erase the independent boundaries.
 
@@ -37,4 +37,4 @@ The project intentionally tests timeout-after-commit, response loss, fake/weak N
 
 Integration suites start real local HTTP processes. Each suite must have a bounded timeout and leave no child process residue after completion. A PASS assertion count without healthy process teardown is not considered a healthy Integration result.
 
-Current manifest: `conformance/manifest-v0.4.3-alpha.json`.
+Current manifest: `conformance/manifest-v0.4.4-alpha.json`.

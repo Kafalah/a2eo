@@ -2,7 +2,7 @@
 
 **Copyright 2026 Kafalah — Apache-2.0**
 
-A2EO v0.4.3-alpha is experimental open-source research/reference software. Do **not** use this alpha for unattended real purchasing, payment, production control, PLC/robot control, or as a substitute for enterprise IAM/security review.
+A2EO v0.4.4-alpha is experimental open-source research/reference software. Do **not** use this alpha for unattended real purchasing, payment, production control, PLC/robot control, or as a substitute for enterprise IAM/security review.
 
 ## Security boundary / 安全边界
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kafalah
 # SPDX-License-Identifier: Apache-2.0
-"""A2EO v0.4.3-alpha Supplier Agent / 供应商 Agent.
+"""A2EO v0.4.4-alpha Supplier Agent / 供应商 Agent.
 
 Receives rfq.request and returns rfq.quote. Transport is deliberately NOT
 embedded in the quote; Factory must ask Logistics Agent separately.

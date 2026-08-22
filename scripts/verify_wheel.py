@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-EXPECTED_VERSION = "0.4.3a0"
+EXPECTED_VERSION = "0.4.4a0"
 EXPECTED_NAME = "a2eo"
 
 

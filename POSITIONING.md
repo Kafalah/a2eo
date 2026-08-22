@@ -2,52 +2,65 @@
 
 **A2EO — Agent-to-Enterprise Operations**
 
-> **Trusted execution and interoperability between agents and enterprise operations.**
->
-> **面向智能体与企业业务操作之间的可信执行与互操作层。**
+> **A2EO does not replace AIP, A2A, MCP or future Agent interaction protocols.**  
+> **A2EO 不替代 AIP、A2A、MCP 或未来的 Agent 交互协议。**
 
-## What A2EO is / A2EO 是什么
+A2EO v0.4.4 uses a **China-first, Global-compatible** ecosystem strategy:
 
-A2EO provides protocol-agnostic enterprise-operation semantics and a trusted execution boundary for agents acting on real ERP/MES/WMS/TMS-style systems. It focuses on structured intent, validation, trusted identity/delegation, authorization, policy, deterministic execution, stable Effects, reconciliation, compensation, evidence and durable exceptional human resolution.
+- **AIP** — primary China-facing binding; consume verified AIC/CAI/ACS trust context and AIP interaction identity;
+- **A2A** — compatible Agent-to-Agent collaboration binding;
+- **MCP** — compatible Tool / Resource binding;
+- **A2EO Core** — protocol-neutral enterprise side-effect execution semantics;
+- **Connector** — concrete ERP/MES/WMS/TMS behavior and external-truth reconciliation.
 
-## Non-replacement principle / 非替代原则
+## Hard boundary
 
-**A2EO does not replace AIP, A2A, MCP or future Agent interaction protocols.**
+> **Core defines WHAT. Binding / Connector defines HOW.**
 
-AIP, A2A and MCP are supported as peer **Bindings**. They describe interaction surfaces and transport/protocol-specific HOW. A2EO Core defines the enterprise-operation WHAT and the safety/recovery semantics required before real side effects are accepted as known.
+AIP/MCP/A2A may establish identity, discovery, communication, tool access or collaboration. That does not answer what to do when the enterprise side effect has an uncertain outcome.
+
+A2EO owns the following problem space:
+
+- stable Effect identity;
+- reserve-before-invoke semantics;
+- confirmation of real external effects;
+- reconciliation after timeout/crash/response loss;
+- per-operation Connector safety contracts;
+- durable compensation-as-an-Effect;
+- auditable human exceptional resolution;
+- trusted delegation/policy for a concrete enterprise operation.
+
+## AIP boundary in v0.4.4
+
+A2EO consumes AIP trust context; it does not become an AIP CA, identity registry or security replacement.
 
 ```text
-MCP       A2A       AIP       future bindings
- |         |         |              |
- +---------+---------+--------------+
-                   |
-                   v
-                 A2EO
-      enterprise-operation Core
- authorization / policy / effects
- recovery / compensation / evidence
-                   |
-                   v
-          Connector SPI / SDK
-                   |
-       ERP / MES / WMS / TMS / ...
+AIP: verified AIC / CAI / ACS / interaction context
+                         ↓
+                 AIPTrustContext
+                         ↓
+A2EO: delegation + stable effect + recovery + audit
+                         ↓
+                 Enterprise System
 ```
 
-**Core defines WHAT. Binding / Connector defines HOW.** Vendor APIs, HTTP, FastAPI, SQLite, Docker or a specific Agent protocol must not become Core semantics.
+`ACS.skills` and other capability descriptions are never promoted into enterprise authority. The A2EO runtime must resolve authority from trusted server-side policy/delegation state.
 
-## Domain profiles / 领域 Profile
+The ACPs ecosystem mapping is pinned to release `2.1.0`; the exact AIP interaction wire subset remains `ACPs-spec-AIP-v02.01` Direct RPC. Trust-context channel metadata for group/hybrid/MQ does not claim complete Group/MQ SDK conformance.
 
-The current first domain profile is **A2EO Industrial & Logistics Profile**. The reference scenario remains **Industrial Emergency Spare-Part Procurement & Logistics Coordination**. Industrial & Logistics is the current reality-validation starting point, not A2EO's permanent scope ceiling. Future domain profiles may cover manufacturing, maintenance, procurement, warehouse, transportation or other enterprise operations when real PoC evidence justifies them.
+## Non-goals / 非目标
 
-## Version semantics / 版本语义
+v0.4.4 does not claim:
 
-- **A2EO implementation release:** `0.4.3a0` / release label `v0.4.3-alpha`.
-- **Industrial & Logistics Profile compatibility version:** `0.2.0-alpha`.
-- **AIP exact wire subset:** `ACPs-spec-AIP-v02.01` Direct RPC subset.
-- **A2A / MCP protocol versions:** independent from the A2EO implementation release.
+- official AIP / GB/Z 185 certification;
+- production CAI/CA/Registry implementation;
+- production IAM/HA/SLA;
+- generic workflow-engine replacement;
+- certified SAP/用友/金蝶/ERPNext interoperability;
+- direct control of industrial safety systems.
 
-## Claim boundary / 声明边界
+## Short statement
 
-This alpha may claim implemented/tested Core semantics, stable Effect handling, reconciliation, Compensation-as-an-Effect, durable manual exceptional resolution, Connector SPI/basic SDK, the documented AIP Direct RPC exact subset, experimental A2A/MCP bindings, deterministic sandboxes and the 170-test local baseline.
+**中文：** A2EO 是连接 AIP、MCP、A2A 等 Agent 生态，并保障 Agent 对 ERP、MES、WMS、TMS 等真实企业系统产生副作用时能够可靠确认、恢复、补偿和审计的企业执行层。
 
-It must not claim Production Ready, Stable, Certified, Full AIP Conformance, A2A/MCP certification, real SAP/用友/金蝶 compatibility, Production IAM/HA, immutable production audit, or enterprise security certification without new evidence.
+**English:** Connect with AIP / MCP / A2A. Execute enterprise effects safely with A2EO.

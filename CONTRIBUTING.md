@@ -42,7 +42,7 @@ bash scripts/run_integration_gate.sh
 python scripts/check_release_consistency.py
 ```
 
-Current v0.4.3-alpha baseline: **85 Core + 51 Enterprise Interop + 34 Integration = 170 tests**.
+Current v0.4.4-alpha baseline: **85 Core + 72 Enterprise Interop + 34 Integration = 191 tests**.
 
 For package-surface changes also run:
 

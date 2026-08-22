@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kafalah
 # SPDX-License-Identifier: Apache-2.0
-"""A2EO v0.4.3-alpha Logistics Agent / 物流 Agent.
+"""A2EO v0.4.4-alpha Logistics Agent / 物流 Agent.
 
 Returns transport options for supplier origins. Route data is demo data only.
 按照 origin_id 返回运输价格/时效；全部数据仅用于实验。

@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.4.4-alpha
+
+### Added
+- China-first documentation with English companion entry points.
+- ACPs v2.1.0 AIP Trust Context projection (AIC/senderId, CAI URI, trusted ACS provenance, channel audit metadata).
+- Real ERPNext Purchase Order reference Connector and response-loss reconciliation demo.
+- 21 new Enterprise Interop tests covering AIP trust and ERPNext failure semantics.
+
+### Changed
+- AIP is the primary China-facing binding; MCP/A2A remain compatible peer bindings.
+- AIP ecosystem release `2.1.0` and interaction wire version `02.01` are explicitly separated.
+- Public release baseline advances to 85 Core + 72 Enterprise Interop + 34 Integration = 191 tests.
+
+### Safety boundaries
+- AIP skills/capabilities remain descriptive and never grant enterprise authority.
+- ERPNext lookup does not imply retry safety; server-side unique effect-key guarantee is explicit opt-in.
+- v0.4.4 does not claim official AIP/GB-Z certification, full Group/MQ SDK, CAI issuance, production IAM, or vendor certification.
+
 ## v0.4.3-alpha
 
 ### Added

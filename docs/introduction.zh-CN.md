@@ -1,6 +1,6 @@
 # A2EO 介绍与快速理解手册（中文）
 
-**版本：v0.4.3-alpha / Python distribution：0.4.3a0**  
+**版本：v0.4.4-alpha / Python distribution：0.4.4a0**  
 **项目：A2EO — Agent-to-Enterprise Operations**  
 **定位：面向智能体与企业业务操作之间的可信执行与互操作层。**
 
@@ -144,14 +144,14 @@ a2eo --version
 
 ## 7. 当前可验证范围
 
-v0.4.3-alpha 保持三套独立 Gate：
+v0.4.4-alpha 保持三套独立 Gate：
 
 - Core：85
-- Enterprise Interop：51
+- Enterprise Interop：72
 - Integration：34
-- Total：170
+- Total：191
 
-本版本主要是**发布收口与文档体验版本**，不是为了增加新的核心状态或扩大协议兼容声明。v0.4.1 的 Connector Contract 与 v0.4.2 的 Compensation/Manual Resolution 仍作为当前有效安全基线继续使用。
+本版本主要是**中国本土化、AIP可信上下文与真实ERP验证版本**，不是为了增加新的核心状态或扩大协议兼容声明。v0.4.1 的 Connector Contract 与 v0.4.2 的 Compensation/Manual Resolution 仍作为当前有效安全基线继续使用。
 
 ## 8. 哪些话现在不能说
 

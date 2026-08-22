@@ -1,4 +1,4 @@
-# A2EO Architecture / 架构说明 — v0.4.3-alpha
+# A2EO Architecture / 架构说明 — v0.4.4-alpha
 
 ## 1. Architecture in one sentence / 一句话架构
 

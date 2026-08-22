@@ -1,9 +1,29 @@
-# AIP Binding v0.4.0-alpha / AIP 绑定
+# AIP Binding — v0.4.4-alpha
 
-**Status: official v02.01 direct-RPC exact subset implemented; full AIP conformance NOT claimed.**
+**Status:** AIP v02.01 Direct RPC exact subset + ACPs v2.1.0 Trust Context integration. Full AIP conformance/certification is **not** claimed.
 
-`wire_v0201.py` validates the official direct-RPC subset used by this release: Message, TaskCommand, TaskResult, TaskStatus, Product, DataItem and JSON-RPC RpcRequest/RpcResponse (`method: "rpc"`). `exact-wire-mapping-v0.4.0-alpha.json` records the exact implemented surface and explicit exclusions.
+## Two separate surfaces
 
-`identity.py` maps a trusted `authenticated_aic` to the A2EO delegation subject only after it exactly matches the wire `senderId`. This module does not implement CAI/mTLS itself; that trusted authentication layer remains separate.
+1. `wire_v0201.py` — exact interaction-wire subset: Message, TaskCommand, TaskResult, TaskStatus, Product, DataItem and JSON-RPC `rpc` request/response.
+2. `trust.py` — consumes already-verified AIP trust evidence (AIC / optional CAI URI / trusted ACS provenance / channel metadata) and projects it into an A2EO principal, delegation subject and credential-free audit evidence.
 
-Not yet verified: streaming, notification, group/MQ, complete reference SDK parity, official test vectors, certification.
+The ecosystem release and wire specification versions are deliberately separate:
+
+```text
+ACPs ecosystem release: 2.1.0
+AIP interaction spec:   ACPs-spec-AIP-v02.01
+```
+
+## Security boundary
+
+- A2EO does not issue or verify CAI certificates itself.
+- `authenticated_aic` must come from a trusted upstream AIP identity/transport boundary.
+- wire `senderId` must equal that authenticated AIC exactly.
+- an optional CAI URI must carry the same AIC.
+- ACS is trusted only when supplied by Registry / Discovery; direct well-known ACS is advisory by default.
+- ACS skills/capabilities are descriptive and never become enterprise authorization.
+- A2EO still resolves a trusted server-side Delegation / Policy for the concrete business operation.
+
+## Claim boundary
+
+Trust Context may record `direct-rpc`, `group`, `hybrid` or `mq-inbox` channel evidence, but the exact wire conformance claim remains the existing Direct RPC subset. v0.4.4 does not claim a complete Group/MQ SDK, AIP Registry, CAI issuance, GB/Z 185 certification or official AIP certification.

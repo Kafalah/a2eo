@@ -1,7 +1,7 @@
 # A2EO Project Structure / 项目结构
 
-**Publication structure baseline: v0.4.3-alpha**  
-**公开发布结构基线：v0.4.3-alpha**
+**Publication structure baseline: v0.4.4-alpha**  
+**公开发布结构基线：v0.4.4-alpha**
 
 > This is the current release-ready repository layout, not a promise that the layout will never change. Structural changes must remain versioned, reviewable, and reflected in this document.  
 > 这是当前面向开源发布整理后的结构基线，并不意味着后续目录永远不再调整。后续结构变化必须版本化、可审查，并同步更新本文档。
@@ -36,11 +36,12 @@ FastAPI, SQLite, HTTP, Docker, vendor SDKs and vendor-specific APIs belong to im
 ## 2. Repository map / 仓库地图
 
 ```text
-a2eo-v0.4.3-alpha/
+a2eo-v0.4.4-alpha/
 ├── LICENSE                         # Apache License 2.0 authoritative text
 ├── NOTICE                          # copyright / attribution notice
 ├── COPYRIGHT                       # concise copyright declaration
-├── README.md                       # public project landing page
+├── README.md                       # 中文主 landing page
+├── README.en.md                    # English landing page
 ├── HANDBOOK.md                     # documentation entry point
 ├── PROJECT_STRUCTURE.md            # this structure contract
 ├── SECURITY.md                     # security boundary and reporting guidance
@@ -51,7 +52,7 @@ a2eo-v0.4.3-alpha/
 ├── SUPPORT.md                      # support routing / no-SLA boundary
 ├── CHANGELOG.md
 ├── RELEASE_CHECKLIST.md
-├── RELEASE_NOTES_v0.4.3-alpha.md
+├── RELEASE_NOTES_v0.4.4-alpha.md
 ├── MANIFEST.in                     # explicit source-distribution publication payload
 │
 ├── spec/                            # [Normative] Core Profile: vendor-neutral WHAT
@@ -60,7 +61,7 @@ a2eo-v0.4.3-alpha/
 ├── conformance/                     # invariants, manifests, validation mappings
 │
 ├── bindings/
-│   ├── aip/                         # AIP v02.01 Direct RPC exact verified subset
+│   ├── aip/                         # AIP v02.01 exact wire + ACPs v2.1 Trust Context
 │   ├── a2a/                         # experimental A2A mapping/adapter
 │   └── mcp/                         # experimental MCP tool-binding subset
 │
@@ -69,7 +70,8 @@ a2eo-v0.4.3-alpha/
 │   ├── spi.py                       # Connector Descriptor / SPI
 │   ├── sdk.py                       # basic Python Connector SDK
 │   ├── http.py                      # HTTP adapter; no hidden mutation retry
-│   └── sandbox.py                   # deterministic in-process reference sandbox
+│   ├── sandbox.py                   # deterministic in-process reference sandbox
+│   └── erpnext.py                   # real ERPNext Purchase Order reference Connector
 │
 ├── reliability/
 │   ├── effects.py                   # stable key -> RESERVE -> INVOKE -> CONFIRM
@@ -86,7 +88,9 @@ a2eo-v0.4.3-alpha/
 ├── scripts/                          # isolated gates, release checks, wheel/sdist + publication-tree audits
 ├── .github/                        # Issue/PR templates, CODEOWNERS, Dependabot, CI/publish workflows
 ├── docs/
-│   ├── introduction.zh-CN.md          # Chinese onboarding / project introduction
+│   ├── zh-CN/                        # China-first Quickstart / concepts / AIP / ERPNext
+│   ├── en/                           # English companion docs
+│   ├── introduction.zh-CN.md          # legacy bilingual-era Chinese introduction
 │   ├── introduction.en.md             # English onboarding / project introduction
 │   ├── manuals/                      # bilingual technical manuals
 │   ├── poc/                          # PoC/reality-validation material

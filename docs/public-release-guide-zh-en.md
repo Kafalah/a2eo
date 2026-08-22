@@ -1,6 +1,6 @@
 # Public Release Guide / 公开发布操作指南
 
-**Target:** `v0.4.3-alpha` public pre-release  
+**Target:** `v0.4.4-alpha` public pre-release  
 **Canonical repository assumed by package metadata:** `https://github.com/Kafalah/a2eo`
 
 This document separates repository preparation from hosting-platform settings that cannot be encoded entirely in Git. / 本文区分“仓库中已经写入的发布配置”和“必须在 GitHub/PyPI 网页端完成的设置”。
@@ -10,14 +10,14 @@ This document separates repository preparation from hosting-platform settings th
 Recommended sequence:
 
 1. Create the public repository `Kafalah/a2eo` with default branch `main`.
-2. Push this final v0.4.3-alpha tree.
+2. Push this final v0.4.4-alpha tree.
 3. Confirm all CI jobs pass on GitHub: Core, Enterprise Interop, Integration, Release Integrity.
 4. Enable **GitHub Discussions** for design/Q&A/community conversation.
 5. Enable **Private Vulnerability Reporting** and security advisories.
 6. Enable Dependabot alerts/security updates; `.github/dependabot.yml` handles scheduled version-update PRs.
 7. Protect `main` with a ruleset: require pull request review and the four CI checks; block force-push/deletion for normal contributors.
 8. Review repository description/topics and set the website/documentation link if a docs site is later added.
-9. Create tag `v0.4.3-alpha` on the verified commit.
+9. Create tag `v0.4.4-alpha` on the verified commit.
 10. Create a GitHub **Pre-release**, not a Stable release.
 
 Suggested repository description:
@@ -65,19 +65,19 @@ Before the first publication:
 4. Publish the GitHub pre-release only after CI is green on the tagged commit.
 5. The workflow builds the distribution, re-verifies the release and publishes via OIDC.
 
-The Python version is `0.4.3a0`, while the Git tag/release name is `v0.4.3-alpha`.
+The Python version is `0.4.4a0`, while the Git tag/release name is `v0.4.4-alpha`.
 
 ## 4. Release text / Release 页面建议
 
 Title:
 
-> A2EO v0.4.3-alpha — Public Alpha Release Candidate
+> A2EO v0.4.4-alpha — AIP & ERP Interoperability Release
 
 Opening:
 
-> A2EO is an experimental industrial/logistics interoperability profile and safety execution layer for AI agents interacting with enterprise systems. v0.4.3-alpha closes the public-release surface around the already verified side-effect, Connector Contract, Compensation-as-an-Effect and durable exceptional human-resolution semantics, with improved onboarding and release evidence hygiene. This release is Apache-2.0 and verified by three independent gates (170 tests), but does not claim production readiness, vendor certification or full AIP conformance.
+> A2EO v0.4.4-alpha is a China-first, globally compatible enterprise Agent execution release. It makes AIP the primary China-facing binding, adds an ACPs v2.1.0 Trust Context projection without reimplementing AIP identity infrastructure, and ships the first real ERPNext Purchase Order Connector plus a response-loss reconciliation demo. MCP/A2A compatibility remains intact. Apache-2.0; 191 tests across three independent gates; no production, vendor-certification, GB/Z 185 certification or full-AIP-conformance claim.
 
-Then link to `RELEASE_NOTES_v0.4.3-alpha.md` and the Quickstart.
+Then link to `RELEASE_NOTES_v0.4.4-alpha.md` and the Quickstart.
 
 ## 5. First-week community work / 首周工作
 

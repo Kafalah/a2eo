@@ -4,20 +4,19 @@
 
 This roadmap communicates direction, not a contractual delivery promise. Safety/conformance evidence takes priority over calendar dates. / 本路线图用于表达方向，不构成交付时间承诺；安全性与一致性证据优先于时间表。
 
-## Current: v0.4.3-alpha — Publication Closure & Public Alpha Foundation
+## Current: v0.4.4-alpha — AIP & ERP Interoperability / 中国本土化验证
 
-Current verified focus:
+Current focus:
 
-- per-operation Connector Contract;
-- external side-effect Effect lifecycle;
-- Compensation-as-an-Effect;
-- durable exceptional human resolution;
-- AIP v02.01 Direct RPC exact verified subset;
-- A2A/MCP experimental mappings;
-- basic Python SDK / Connector SPI;
-- three independent release gates: **85 Core + 51 Enterprise Interop + 34 Integration = 170**.
+- Chinese-first onboarding, English compatibility surface;
+- AIP as the primary China-facing binding while MCP/A2A remain compatible;
+- ACPs v2.1.0 Trust Context consumption without reimplementing AIP identity infrastructure;
+- exact AIP v02.01 Direct RPC subset retained;
+- real ERPNext Purchase Order Connector;
+- response-lost-after-commit fault demo and external-truth reconciliation;
+- three independent release gates: **85 Core + 72 Enterprise Interop + 34 Integration = 191 tests**.
 
-Public-release goal: make the project understandable, runnable, reviewable and contributable without inflating claims.
+Public goal: obtain real developer/ERP integration feedback rather than broaden protocol claims.
 
 ## Next alpha line: community + reality validation
 

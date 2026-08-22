@@ -97,7 +97,7 @@ def create_router(store: Store, require_auth: Callable[..., str]) -> APIRouter:
             'description':'Experimental A2A v1.0 binding for industrial spare-parts procurement and logistics coordination / 工业备件采购与物流协同实验性 A2A 绑定',
             'supportedInterfaces':[{'url':f'{base}/a2a/v1','protocolBinding':'HTTP+JSON','protocolVersion':'1.0'}],
             'provider':{'url':base,'organization':'A2EO Open-Source Project'},
-            'version':'0.4.3a0',
+            'version':'0.4.4a0',
             'capabilities':{
                 'streaming':False,
                 'pushNotifications':False,

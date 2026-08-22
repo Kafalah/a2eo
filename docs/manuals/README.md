@@ -1,4 +1,4 @@
-# A2EO v0.4.3-alpha Manuals / 项目手册索引
+# A2EO v0.4.4-alpha Manuals / 项目手册索引
 
 All documentation required to understand the public alpha ships inside the repository. / 公开 Alpha 所需的理解、运行、审查与发布资料均随仓库发布。
 
@@ -25,9 +25,9 @@ All documentation required to understand the public alpha ships inside the repos
 12. `11-enterprise-safety-connector-contract-v0.4.1-zh-en.md` — per-operation Connector Contract and abnormal recovery
 13. `12-compensation-manual-resolution-v0.4.2-zh-en.md` — Compensation-as-an-Effect + durable exceptional resolution
 
-The suffix on manuals 10–12 identifies the semantic increment in which the contract was introduced. These documents remain current inputs to v0.4.3; they are not stale merely because their filenames contain v0.4.1/v0.4.2.
+The suffix on manuals 10–12 identifies the semantic increment in which the contract was introduced. These documents remain current inputs to v0.4.4; they are not stale merely because their filenames contain v0.4.1/v0.4.2.
 
 ## Public release / 公开发布
 
 - [`../public-release-guide-zh-en.md`](../public-release-guide-zh-en.md) — GitHub/PyPI publication and community settings.
-- [`../../RELEASE_NOTES_v0.4.3-alpha.md`](../../RELEASE_NOTES_v0.4.3-alpha.md) — current release scope.
+- [`../../RELEASE_NOTES_v0.4.4-alpha.md`](../../RELEASE_NOTES_v0.4.4-alpha.md) — current release scope.

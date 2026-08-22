@@ -5,33 +5,35 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from governance.delegation import DelegationDecision, authorize_delegation_ref
+from governance.delegation import DelegationDecision
+
+from .trust import AIPTrustBindingError, AIPTrustContext, authorize_aip_trust_context
 
 
-class AIPIdentityBindingError(RuntimeError):
-    pass
+# Backward-compatible public exception name retained for v0.4.x callers.
+AIPIdentityBindingError = AIPTrustBindingError
 
 
 @dataclass(frozen=True)
 class AIPIdentityContext:
-    """Trusted AIP transport identity mapped to the A2EO delegation subject.
+    """Compatibility wrapper for the v0.4.3 verified-transport identity API.
 
-    authenticated_aic must come from the trusted AIP identity/authentication layer
-    (for example CAI/mTLS verification). message_sender_id is only a wire claim and
-    is accepted only when it matches the authenticated AIC exactly.
+    ``authenticated_aic`` must already be the output of a trusted AIP identity
+    verification boundary.  New code SHOULD use :class:`AIPTrustContext` so the
+    authentication method, CAI URI, ACS provenance and AIP channel can be carried
+    into audit and execution policy.
     """
 
     authenticated_aic: str
     message_sender_id: str
 
     def delegation_subject(self) -> str:
-        if not self.authenticated_aic or not self.message_sender_id:
-            raise AIPIdentityBindingError("AIP identity values must be non-empty")
-        if self.authenticated_aic != self.message_sender_id:
-            raise AIPIdentityBindingError(
-                "AIP senderId does not match the authenticated AIC; fail closed before delegation evaluation"
-            )
-        return self.authenticated_aic
+        return AIPTrustContext(
+            authenticated_aic=self.authenticated_aic,
+            message_sender_id=self.message_sender_id,
+            identity_verified=True,
+            authentication_method="legacy-verified-aip-transport",
+        ).delegation_subject()
 
 
 def authorize_aip_delegation_ref(
@@ -46,15 +48,22 @@ def authorize_aip_delegation_ref(
     amount: float | None = None,
     currency: str | None = None,
 ) -> DelegationDecision:
-    subject = AIPIdentityContext(
+    """Backward-compatible v0.4.3 helper.
+
+    It deliberately assumes ``authenticated_aic`` has already been verified by
+    the AIP transport/identity layer, exactly as the v0.4.3 API required.
+    """
+    context = AIPTrustContext(
         authenticated_aic=authenticated_aic,
         message_sender_id=message_sender_id,
-    ).delegation_subject()
-    return authorize_delegation_ref(
+        identity_verified=True,
+        authentication_method="legacy-verified-aip-transport",
+    )
+    return authorize_aip_trust_context(
         store,
         delegation_ref=delegation_ref,
         tenant_id=tenant_id,
-        delegate_agent_id=subject,
+        trust_context=context,
         action=action,
         resource_id=resource_id,
         amount=amount,

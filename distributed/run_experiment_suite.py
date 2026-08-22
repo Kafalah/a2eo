@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kafalah
 # SPDX-License-Identifier: Apache-2.0
-"""v0.4.3-alpha experiment suite / 多 Agent 实验场景套件.
+"""v0.4.4-alpha experiment suite / 多 Agent 实验场景套件.
 Starts real local HTTP processes for every scenario and writes JSON results.
 """
 from __future__ import annotations
